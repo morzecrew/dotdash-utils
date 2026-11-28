@@ -28,7 +28,7 @@ jobs:
   # app's own smoke hook (NN-<bundle>.sh), every cover app for the hooks they
   # share, acme-dns for its own, and every bundle for the workflows.
   changes:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: read
