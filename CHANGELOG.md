@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-28
+
 ### Added
 
 - **vaultwarden**: Vaultwarden as published, behind a server's or relay's site, showing strangers only its login page. Signups, invitations, the admin panel and icon downloads are off, so it calls out to nothing, and its login limit counts the visitor the site names.
@@ -21,4 +23,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **acme-dns**: an acme-dns server for the DNS-01 checks of dotdash's wildcard certificates, taking new registrations only while `registration` is on. An install of `dotdash-acme-dns` moves here with its registrations, once it trusts this repository's key.
 
-[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.0.0...HEAD
+[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.0.0...v0.1.0
