@@ -1,0 +1,41 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "labels": ["dependencies"],
+  "semanticCommits": "enabled",
+  "platformAutomerge": false,
+  "prHourlyLimit": 2,
+  "prConcurrentLimit": 5,
+  "customManagers": [
+    {
+      "description": "Upstream images a bundle pins as repo:tag@sha256: in its manifest, which bundle-ci's pin.sh never moves. A bump waits for a person: the smoke install is its only gate.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^(cover-apps|utils)/[^/]+/bundle/manifest\\.yaml$/"],
+      "matchStrings": [
+        "(?<depName>[a-z0-9.-]+\\.[a-z]+/[a-z0-9._/-]+):(?<currentValue>[A-Za-z0-9._-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "description": "The morzer release the workflows build and smoke-test with. min_manager_version is not a pin: it is the oldest morzer a bundle works with, raised by hand when a bundle needs something newer.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.yml$/"],
+      "matchStrings": ["morzer-version: \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
+      "depNameTemplate": "morzecrew/morzer",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "bundle-ci's reusable workflows move together.",
+      "matchPackageNames": ["morzecrew/bundle-ci"],
+      "groupName": "bundle-ci"
+    },
+    {
+      "description": "Titles follow gitmoji-conventional: `⬆️ build(deps): update ...`.",
+      "matchPackageNames": ["*"],
+      "semanticCommitType": "⬆️ build"
+    }
+  ]
+}
