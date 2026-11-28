@@ -8,8 +8,8 @@ the first release against one of these minisign public keys:
 
 | Key | Public key |
 | --- | --- |
-| release | `KEY_RELEASE` |
-| dev | `KEY_DEV` |
+| release | `RWSc4Z3yGM6GS2C7s6JlT/9eBdPUGJ/S+64ukBPsHAcsevgt4Y3WxL11` |
+| dev | `RWSSjPSR8UHhYJ2O4Sha76YP7CAJuPDKU+9qf3c1cTncbHotk4rZTSQW` |
 
 These docs are versioned with the releases: the version menu shows each
 released minor, and `dev` follows `main`.
