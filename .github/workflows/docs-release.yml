@@ -49,7 +49,8 @@ jobs:
           newest=$(echo "${newest#v}" | cut -d. -f1,2)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          retry() { for _ in 1 2 3; do git fetch -q origin gh-pages && git branch -f gh-pages origin/gh-pages && "$@" && return; sleep 10; done; return 1; }
+          # gh-pages from the remote when it has one: the first deploy makes it.
+          retry() { for _ in 1 2 3; do if git fetch -q origin gh-pages 2>/dev/null; then git branch -f gh-pages origin/gh-pages; fi; "$@" && return; sleep 10; done; return 1; }
           if [ "$minor" = "$newest" ]; then
             retry uv run --locked mike deploy --push --update-aliases --branch gh-pages "$minor" latest
             retry uv run --locked mike set-default --push --branch gh-pages latest
