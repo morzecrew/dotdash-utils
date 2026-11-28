@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# The app's container reports healthy: its check asks the registry for /.
+set -euo pipefail
+project=${REGISTRY_COMPOSE_PROJECT:-registry}
+health=$(docker compose -p "$project" ps --format '{{.Service}}={{.Health}}' | sed -n 's/^app=//p')
+[ "$health" = healthy ] || { echo "The registry is not healthy: ${health:-not running}" >&2; exit 1; }
+echo "The registry is up"

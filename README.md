@@ -1,1 +1,83 @@
 # dotdash-utils
+
+Optional [morzer](https://github.com/morzecrew/morzer) bundles for a
+[dotdash](https://github.com/morzecrew/dotdash) network: stock open-source web
+apps to put behind a server's or relay's site, and the utilities its machines
+lean on. Each is a bundle of its own, installed beside dotdash or on a machine
+of its own.
+
+## Cover apps
+
+A server's or relay's site (its `cover` parameter) can pass every visitor to
+an app on the machine, so whoever opens the domain finds a live app in use
+rather than a static page. These run the app's upstream image, unmodified,
+pinned by tag and digest and moved by Renovate, so the crowd a site hides in
+is every other install of that app on the internet. Each app's page says what
+a stranger can reach and what it calls out to.
+
+| App | What a stranger finds |
+| --- | --- |
+| [vaultwarden](cover-apps/vaultwarden/) | a password manager's login page, with signups, invitations and the admin panel off |
+| [uptime-kuma](cover-apps/uptime-kuma/) | a public status page; the dashboard asks for a password, and its first-run page is never served |
+| [beszel](cover-apps/beszel/) | a server-monitoring login page; the account is made at the first start, never offered to a visitor |
+| [registry](cover-apps/registry/) | a private container registry: an empty page, and a password prompt at `/v2/` |
+| [gotify](cover-apps/gotify/) | a push-notification server's login page, its one account never upstream's default |
+
+Use more than one across your machines, so no one app names them all: one
+on the relays devices enter by, another on the relays behind them, another
+on the servers. Every app keeps these rules:
+
+- **Upstream's image as published**, and its defaults, except what closes a
+  first-run page, signups, update checks and outbound calls.
+- **No first-run page is ever public.**
+- **Its data is on a volume**, so the backup before an update holds it.
+- **On the site's Docker network alone**, with no published port, read-only,
+  with no capabilities.
+
+## Utilities
+
+| Bundle | What it does |
+| --- | --- |
+| [acme-dns](utils/acme-dns/) | an acme-dns server, which answers the DNS-01 checks of the wildcard certificates dotdash servers and relays take |
+
+## Installing one
+
+Every bundle needs morzer 0.17.1 or later, and a cover app needs dotdash or
+dotdash-relay 0.16.0 or later in front of it, whose site creates the network
+the app joins. Each bundle's page has its own steps; they all start with:
+
+```sh
+sudo morzer init --release oci://ghcr.io/morzecrew/dotdash-utils/<bundle>:stable …
+```
+
+With two installations on one machine, every morzer command names the one it
+means with `--product`, and `sudo morzer shell <bundle>` opens a shell where
+commands mean that one.
+
+## Releases
+
+Every bundle is `ghcr.io/morzecrew/dotdash-utils/<bundle>`: `:stable` and
+`:X.Y.Z` are releases, signed with the release key, all from one tag and one
+[changelog](CHANGELOG.md); `:main` follows `main`, signed with the dev key.
+`morzer init` trusts the key a release ships; `--signing-key <key>` checks even
+the first release against one of these minisign public keys:
+
+| Key | Public key |
+| --- | --- |
+| release | `KEY_RELEASE` |
+| dev | `KEY_DEV` |
+
+## Layout
+
+```
+cover-apps/<app>/bundle     a cover app's bundle, and its page beside it
+utils/<bundle>/bundle       a utility's bundle, and its page beside it
+.github/smoke.d             what the rig checks after installing each cover app
+.github/acme-dns-smoke.d    and acme-dns
+```
+
+Check a bundle change with `morzer release verify --render-check <dir>/bundle`.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).

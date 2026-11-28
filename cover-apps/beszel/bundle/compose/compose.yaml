@@ -1,0 +1,52 @@
+# The Beszel hub as published, one container, on the network of the site in
+# front of it and no other: it publishes no port, and only that site reaches
+# it, as http://beszel:8090. Strangers get its login page. Its account is made
+# at its first start, from the email parameter and the password_env secret,
+# which hooks/migrate checks before every start, so no visitor is ever offered
+# one. No agent reports to it, and it reaches out to none.
+services:
+  app:
+    image: ${BESZEL_IMAGE_APP:?set by morzer}
+    restart: unless-stopped
+    # Root in the container, as published, with no capability: it writes only
+    # to its volume, which is root's.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    pids_limit: 128
+    # USER_PASSWORD, read once, at the first start, with USER_EMAIL.
+    env_file:
+      - path: ${BESZEL_SECRETS_DIR:?set by morzer}/password_env
+        format: raw
+    environment:
+      USER_EMAIL: ${BESZEL_PARAM_EMAIL:?the account needs an email}
+      # Its address in its links; unset, it says http://localhost:8090.
+      APP_URL: https://${BESZEL_PARAM_DOMAIN:?the site needs a domain}
+      # No SSH from this hub to a system: a stolen login can't point it at a
+      # host. Agents could still dial in; none is set up.
+      DISABLE_SSH: "true"
+      CHECK_UPDATES: "false"
+    volumes:
+      - data:/beszel_data
+    tmpfs:
+      - /tmp:size=16m
+    networks:
+      site:
+        aliases: [beszel]
+    healthcheck:
+      # The hub's own check, as the image has no shell: it asks /api/health.
+      test: ["CMD", "/beszel", "health", "--url", "http://localhost:8090"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+
+volumes:
+  data: {}
+
+networks:
+  site:
+    name: ${BESZEL_PARAM_NETWORK:-dotdash-relay_edge}
+    external: true

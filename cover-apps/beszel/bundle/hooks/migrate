@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Run before every start: Beszel makes its account at its first start from
+# USER_EMAIL and USER_PASSWORD in its environment, and without both it hands
+# the account to its first visitor. So nothing starts unless password_env is
+# the one line USER_PASSWORD=<password>, in characters Compose reads as they
+# are: no quote, `$`, `#` or space.
+set -euo pipefail
+file=${BESZEL_SECRETS_DIR:?set by morzer}/password_env
+# shellcheck disable=SC2016 # the command is printed, not run
+form='one line, USER_PASSWORD=<12 to 71 letters, digits or +/=_.,:@%~^*!->, as printf "USER_PASSWORD=%s" "$(openssl rand -base64 24)" makes'
+[ -s "$file" ] || { echo "the password_env secret is empty: set it as $form" >&2; exit 1; }
+if [ "$(grep -c '' "$file")" -ne 1 ] || ! grep -Eq '^USER_PASSWORD=[A-Za-z0-9+/=_.,:@%~^*!-]{12,71}$' "$file"; then
+	echo "the password_env secret must be $form" >&2
+	exit 1
+fi
+echo "password_env holds the account's password"

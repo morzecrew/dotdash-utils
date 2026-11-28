@@ -1,0 +1,68 @@
+# One bundle on the stable channel: built, smoke-tested and signed with the
+# release key (_bundle.yml), published as the tag's version, moving `stable`,
+# and attached to the tag's GitHub release with the CHANGELOG's section.
+# Whichever bundle's github-release job comes first creates the release, and
+# the others attach to it.
+name: stable channel
+
+on:
+  workflow_call:
+    inputs:
+      bundle:
+        description: "The bundle: vaultwarden, uptime-kuma, beszel, registry, gotify or acme-dns"
+        type: string
+        required: true
+      version:
+        description: The tag's version, X.Y.Z
+        type: string
+        required: true
+    secrets:
+      minisign-key:
+        description: The release signing key
+        required: true
+
+permissions: {}
+
+jobs:
+  bundle:
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/_bundle.yml
+    with:
+      bundle: ${{ inputs.bundle }}
+      version: ${{ inputs.version }}
+      channel: stable
+      signing: release
+      runs-on: ${{ vars.RUNS_ON || 'ubuntu-24.04' }}
+    secrets:
+      minisign-key: ${{ secrets.minisign-key }}
+
+  publish:
+    needs: bundle
+    if: needs.bundle.outputs.proceed == 'true'
+    permissions:
+      contents: read
+      packages: write
+      # The provenance publish.yml attests for the bundle.
+      id-token: write
+      attestations: write
+    uses: morzecrew/bundle-ci/.github/workflows/publish.yml@26526964fefb8d0b1d5dc71ba46eb411b8e47e01 # v0.13.0
+    with:
+      version: ${{ needs.bundle.outputs.version }}
+      archive: ${{ needs.bundle.outputs.archive }}
+      artifact: ${{ inputs.bundle }}
+      channel: stable
+      package: dotdash-utils/${{ inputs.bundle }}
+      runs-on: ${{ vars.RUNS_ON || 'ubuntu-24.04' }}
+
+  github-release:
+    needs: [bundle, publish]
+    permissions:
+      contents: write
+    uses: morzecrew/bundle-ci/.github/workflows/github-release.yml@26526964fefb8d0b1d5dc71ba46eb411b8e47e01 # v0.13.0
+    with:
+      artifact: ${{ inputs.bundle }}
+      version: ${{ needs.bundle.outputs.version }}
+      archive: ${{ needs.bundle.outputs.archive }}
+      runs-on: ${{ vars.RUNS_ON || 'ubuntu-24.04' }}

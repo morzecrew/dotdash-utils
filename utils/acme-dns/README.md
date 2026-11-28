@@ -1,0 +1,121 @@
+# acme-dns
+
+An [acme-dns](https://github.com/joohoi/acme-dns) server, upstream's image as
+published, pinned by tag and digest. It answers the DNS-01 checks of the
+wildcard certificates dotdash servers and relays take under
+`cert_issuer=acme-dns`: setting a server or relay on it is in dotdash's
+[Certificates](https://morzecrew.github.io/dotdash/latest/server/certificates/#an-acme-dns-server).
+
+Run your own: whoever runs an acme-dns server can answer your domains'
+checks, and the public one is meant only for testing.
+
+## Install
+
+Give it a machine of its own: the NS record that delegates its zone makes its
+address public, so not a dotdash server or relay, nor the manager's machine.
+Its zone goes under a domain apart from the servers' and the relays', such as
+`auth.example.org`: every domain it serves points a public CNAME into that
+zone, and one under the servers' domain would name it from the relays'.
+
+1. **Firewall:** open 53/udp, 53/tcp and 443/tcp in the provider's firewall,
+   and install Docker and morzer as on
+   [every dotdash machine](https://morzecrew.github.io/dotdash/latest/#what-every-machine-needs).
+2. **DNS,** at `example.org`'s DNS host, before the first `apply`:
+
+    ```text
+    acme-ns.example.org.  A   <its IP>
+    auth.example.org.     NS  acme-ns.example.org.
+    ```
+
+    The nameserver is outside the zone it serves, so the delegation needs no
+    glue record, which some DNS hosts can't make.
+
+3. **Install:**
+
+    ```sh
+    sudo morzer init --release oci://ghcr.io/morzecrew/dotdash-utils/acme-dns:stable \
+      --domain auth.example.org --recovery-recipient age1… \
+      --set address=<its IP> --set nameserver=acme-ns.example.org
+    sudo morzer apply
+    ```
+
+    `address` must be on the machine's own interface (`ip -4 addr`): ports 53
+    and 443 are published on it alone, apart from a local resolver on
+    `127.0.0.53`. `apply` waits for the API's certificate, which acme-dns takes
+    for `auth.example.org` through its own DNS, so it succeeds only once the
+    NS record above resolves.
+
+4. **Register** each parent, [below](#registering-a-parent).
+
+`init` prints the release's signing key and trusts it from then on. To check
+even this first release, add `--signing-key` with the release key
+[this repository publishes](../../README.md#releases).
+
+## Parameters
+
+Set one with `sudo morzer config set <name>=<value>`.
+
+| Name | Default | |
+| --- | --- | --- |
+| `address` | none, given at `init` | the machine's public IPv4 address: the zone answers it for its own name, and ports 53 and 443 are published on it alone, apart from a local resolver's `127.0.0.53:53`. It must be on the machine's own interface (`ip -4 addr`) |
+| `nameserver` | none, given at `init` | the name the zone's `NS` record at your DNS host points to, such as `acme-ns.example.org`, with an `A` record for `address` there; outside the zone, so the delegation needs no glue record |
+| `api_tls` | `letsencrypt` | `letsencrypt`: the API on 443 under a certificate acme-dns takes for the zone's name through its own DNS; `none`: plain HTTP on 443, for a test machine only |
+| `registration` | `false` | `true`: the API takes new registrations. Turn it on only while you run `register`, then off again. Registrations already made keep working either way |
+
+## Registering a parent
+
+Each parent a wildcard is over, such as `s.example.net` for
+`*.s.example.net`, registers once:
+
+```sh
+sudo morzer config set registration=true
+sudo morzer task run register --output -- s.example.net
+sudo morzer config set registration=false
+```
+
+`register` prints the `CNAME` for the parent's DNS host and the `acme_dns`
+secret for each machine under it
+([Certificates](https://morzecrew.github.io/dotdash/latest/server/certificates/#setting-it-up)).
+With `registration=false` it says to turn registration on, and does nothing.
+Registration is off by default, as anyone who reaches port 443 could
+otherwise register, each time costing a password hash and a row on a small
+machine.
+
+## One install for servers, another for relays
+
+Each parent's `_acme-challenge` `CNAME` is public and names the zone it
+points into. With the servers' and the relays' parents in one zone, anyone
+who reads both records sees that they belong together, even with the
+[parents kept apart](https://morzecrew.github.io/dotdash/latest/server/certificates/#separate-parents-for-servers-and-relays).
+To keep relays from pointing at the servers, give each side its own
+install, with its own zone under its own domain, on its own machine.
+
+## Tasks
+
+| Task | |
+| --- | --- |
+| `register --output -- <parent>` | registers a parent, with `registration=true`: prints its `CNAME` and the `acme_dns` secret of every machine under it |
+
+## Health
+
+`doctor` and each `apply` pass while the zone answers over DNS and the API
+over HTTPS under its certificate. Before the first certificate, `apply`
+waits for the `NS` record to delegate the zone here.
+
+Its registrations are in its data volume, which morzer's backups hold. Lose
+them and every parent registers again, with a new `CNAME` and a new secret
+on each machine.
+
+## Moving from dotdash's acme-dns
+
+This is the bundle dotdash released as `ghcr.io/morzecrew/dotdash-acme-dns`,
+moved here under the same product name, so an install keeps its
+registrations. It is signed with this repository's key, and its versions
+start again below dotdash's, so trust the key and name the older version:
+
+```sh
+sudo morzer release trust add <the release key, from this repository's README>
+sudo morzer config set update.channel=oci://ghcr.io/morzecrew/dotdash-utils/acme-dns:stable
+sudo morzer update --stage
+sudo morzer update --to <this repository's version> --allow-older
+```

@@ -1,0 +1,25 @@
+{
+  "extends": ["config:recommended"],
+  "labels": ["dependencies"],
+  "semanticCommits": "enabled",
+  "prHourlyLimit": 2,
+  "prConcurrentLimit": 5,
+  "customManagers": [
+    {
+      "description": "Upstream images a bundle pins as repo:tag@sha256: in its manifest, which bundle-ci's pin.sh never moves. A bump waits for a person: the smoke install is its only gate.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^(cover-apps|utils)/[^/]+/bundle/manifest\\.yaml$/"],
+      "matchStrings": [
+        "(?<depName>[a-z0-9.-]+\\.[a-z]+/[a-z0-9._/-]+):(?<currentValue>[A-Za-z0-9._-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "PR titles follow gitmoji-conventional: `⬆️ build(deps): update ...`.",
+      "matchPackageNames": ["*"],
+      "semanticCommitType": "⬆️ build"
+    }
+  ]
+}

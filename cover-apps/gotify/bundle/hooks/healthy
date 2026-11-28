@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# The app's container reports healthy: its own check asks it for /health.
+set -euo pipefail
+project=${GOTIFY_COMPOSE_PROJECT:-gotify}
+health=$(docker compose -p "$project" ps --format '{{.Service}}={{.Health}}' | sed -n 's/^app=//p')
+[ "$health" = healthy ] || { echo "Gotify is not healthy: ${health:-not running}" >&2; exit 1; }
+echo "Gotify is up"

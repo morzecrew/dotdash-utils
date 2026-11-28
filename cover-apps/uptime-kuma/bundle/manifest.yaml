@@ -1,0 +1,63 @@
+api_version: selfhost/v1alpha1
+kind: application-release
+metadata:
+  name: uptime-kuma
+  version: 0.0.0
+  description: Uptime Kuma as published, its public status page served behind the site of the machine it runs on
+  vendor: morzecrew
+  release_notes: RELEASE.md
+providers:
+  runtime: {name: compose}
+  secrets: {name: sops-age}
+  health: {name: http}
+runtimes:
+  compose:
+    files:
+      - compose/compose.yaml
+    options:
+      project: uptime-kuma
+secrets:
+  source: /etc/uptime-kuma/secrets.sops.yaml
+  render_to: /run/uptime-kuma/secrets
+  schema: secrets.schema.yaml
+compatibility:
+  min_manager_version: "0.16.0"
+  # The image below is upstream's, pinned here and moved by Renovate, never by
+  # bundle-ci's pin.sh: this is what a release declares. Uptime Kuma migrates
+  # its SQLite forward as it starts, and an older release does not promise to
+  # start on a database a newer one migrated.
+  rollback_safe: false
+  database: none
+requirements:
+  architectures: [amd64, arm64]
+  tools:
+    docker: ">=28.0.0"
+    compose: ">=2.35.0"
+  memory: 256MiB
+  disk: 1GiB
+parameters:
+  network:
+    type: string
+    default: dotdash_edge
+    description: "The Docker network of the site in front, which reaches this app as http://uptime-kuma:3001: dotdash_edge on a server, dotdash-relay_edge on a relay. It must exist before this app is applied"
+    services: []
+  name:
+    type: string
+    required: true
+    description: "The status page's title; its address, /status/<slug>, is made from it"
+    services: [app]
+  domain:
+    type: string
+    required: true
+    description: "The domain the site in front serves, such as status.example.com: the status page answers / for it"
+    services: [app]
+  monitors:
+    type: text
+    default: none
+    description: "The monitors the status page shows, checked every minute, one a line: [Group /] Name | https://… or tcp://host:port; none checks https://<domain>/ alone. A monitor whose line changes starts its history afresh"
+    services: [app]
+images:
+  app: docker.io/louislam/uptime-kuma:2.5.12-slim-rootless@sha256:212d2131952eded9b2508620455f15f5c2c85c262aafd23b97a7447c53e1d1bc
+health:
+  checks:
+    - {name: app, type: command, command: ["hooks/healthy"], timeout: 30s, start_period: 3m}

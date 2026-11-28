@@ -1,0 +1,40 @@
+# A `vX.Y.Z` tag on main: every bundle as that version on the stable channel,
+# signed with the release key, and attached to the tag's GitHub release
+# (_release.yml).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    permissions:
+      contents: read
+    uses: morzecrew/bundle-ci/.github/workflows/guard.yml@26526964fefb8d0b1d5dc71ba46eb411b8e47e01 # v0.13.0
+    with:
+      runs-on: ${{ vars.RUNS_ON || 'ubuntu-24.04' }}
+
+  bundle:
+    needs: guard
+    strategy:
+      fail-fast: false
+      matrix:
+        bundle: [vaultwarden, uptime-kuma, beszel, registry, gotify, acme-dns]
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/_release.yml
+    with:
+      bundle: ${{ matrix.bundle }}
+      version: ${{ needs.guard.outputs.version }}
+    secrets:
+      minisign-key: ${{ secrets.MINISIGN_RELEASE_KEY }}

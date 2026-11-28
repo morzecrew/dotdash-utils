@@ -1,0 +1,48 @@
+api_version: selfhost/v1alpha1
+kind: application-release
+metadata:
+  name: gotify
+  version: 0.0.0
+  description: Gotify as published, its login page served behind the site of the machine it runs on
+  vendor: morzecrew
+  release_notes: RELEASE.md
+providers:
+  runtime: {name: compose}
+  secrets: {name: sops-age}
+  health: {name: http}
+runtimes:
+  compose:
+    files:
+      - compose/compose.yaml
+    options:
+      project: gotify
+secrets:
+  source: /etc/gotify/secrets.sops.yaml
+  render_to: /run/gotify/secrets
+  schema: secrets.schema.yaml
+compatibility:
+  min_manager_version: "0.16.0"
+  # The image below is upstream's, pinned here and moved by Renovate, never by
+  # bundle-ci's pin.sh: this is what a release declares. Gotify migrates its
+  # SQLite forward as it starts, and an older release does not promise to
+  # start on a database a newer one migrated.
+  rollback_safe: false
+  database: none
+requirements:
+  architectures: [amd64, arm64]
+  tools:
+    docker: ">=28.0.0"
+    compose: ">=2.35.0"
+  memory: 64MiB
+  disk: 256MiB
+parameters:
+  network:
+    type: string
+    default: dotdash-relay_edge
+    description: "The Docker network of the site in front, which reaches this app as http://gotify:8080: dotdash-relay_edge on a relay, dotdash_edge on a server. It must exist before this app is applied"
+    services: []
+images:
+  app: docker.io/gotify/server:3.1.1@sha256:44fc5bbd1c0618878e33073d38c2c13126b48f245c3fe12236b1da48eb203b86
+health:
+  checks:
+    - {name: app, type: command, command: ["hooks/healthy"], timeout: 30s, start_period: 60s}
