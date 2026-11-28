@@ -1,0 +1,87 @@
+[project]
+site_name = "dotdash-utils"
+site_url = "https://morzecrew.github.io/dotdash-utils/"
+site_description = "Optional morzer bundles for a dotdash network: stock open-source cover apps and the utilities its machines lean on"
+site_author = "Lev Litvinov"
+copyright = "&copy; 2026 Lev Litvinov and contributors"
+
+repo_url = "https://github.com/morzecrew/dotdash-utils"
+repo_name = "dotdash-utils"
+
+nav = [
+    { "Home" = "index.md" },
+    { "Cover apps" = [
+        "cover-apps/index.md",
+        "cover-apps/vaultwarden.md",
+        "cover-apps/uptime-kuma.md",
+        "cover-apps/beszel.md",
+        "cover-apps/registry.md",
+        "cover-apps/gotify.md",
+    ] },
+    { "Utilities" = [
+        "utils/acme-dns.md",
+    ] },
+    { "Releases" = [
+        "reference/releases.md",
+        "reference/changelog.md",
+    ] },
+]
+
+dev_addr = "localhost:8048"
+
+[project.theme]
+features = [
+    "search.highlight",
+    "navigation.footer",
+    "navigation.instant",
+    "navigation.instant.progress",
+    "navigation.tabs",
+    "navigation.sections",
+    "navigation.indexes",
+    "navigation.path",
+    "navigation.top",
+    "toc.follow",
+    "content.code.copy",
+    "content.code.select",
+]
+
+[project.theme.icon]
+logo = "lucide/boxes"
+repo = "fontawesome/brands/github"
+
+[[project.theme.palette]]
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+primary = "blue grey"
+accent = "teal"
+
+[[project.theme.palette]]
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+primary = "blue grey"
+accent = "teal"
+
+# The changelog page includes ../CHANGELOG.md rather than copying it.
+[project.markdown_extensions.pymdownx.snippets]
+base_path = ["docs", ".."]
+check_paths = true
+
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.pymdownx.details]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.pymdownx.superfences]
+[project.markdown_extensions.tables]
+[project.markdown_extensions.toc]
+permalink = true
+[project.markdown_extensions.pymdownx.highlight]
+[project.markdown_extensions.pymdownx.inlinehilite]
+
+# The root redirects to `latest`, the newest released minor; a patch release
+# refreshes its minor. `dev` follows main and is never the default once a
+# release exists. See .github/workflows/docs-*.yml.
+[project.extra.version]
+provider = "mike"
+default = "latest"
+alias = true

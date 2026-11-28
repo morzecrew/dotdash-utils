@@ -6,6 +6,8 @@ apps to put behind a server's or relay's site, and the utilities its machines
 lean on. Each is a bundle of its own, installed beside dotdash or on a machine
 of its own.
 
+**Documentation: <https://morzecrew.github.io/dotdash-utils/>**
+
 ## Cover apps
 
 A server's or relay's site (its `cover` parameter) can pass every visitor to
@@ -17,11 +19,11 @@ a stranger can reach and what it calls out to.
 
 | App | What a stranger finds |
 | --- | --- |
-| [vaultwarden](cover-apps/vaultwarden/) | a password manager's login page, with signups, invitations and the admin panel off |
-| [uptime-kuma](cover-apps/uptime-kuma/) | a public status page; the dashboard asks for a password, and its first-run page is never served |
-| [beszel](cover-apps/beszel/) | a server-monitoring login page; the account is made at the first start, never offered to a visitor |
-| [registry](cover-apps/registry/) | a private container registry: an empty page, and a password prompt at `/v2/` |
-| [gotify](cover-apps/gotify/) | a push-notification server's login page, its one account never upstream's default |
+| [vaultwarden](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/vaultwarden/) | a password manager's login page, with signups, invitations and the admin panel off |
+| [uptime-kuma](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/uptime-kuma/) | a public status page; the dashboard asks for a password, and its first-run page is never served |
+| [beszel](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/beszel/) | a server-monitoring login page; the account is made at the first start, never offered to a visitor |
+| [registry](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/registry/) | a private container registry: an empty page, and a password prompt at `/v2/` |
+| [gotify](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/gotify/) | a push-notification server's login page, its one account never upstream's default |
 
 Use more than one across your machines, so no one app names them all: one
 on the relays devices enter by, another on the relays behind them, another
@@ -38,7 +40,7 @@ on the servers. Every app keeps these rules:
 
 | Bundle | What it does |
 | --- | --- |
-| [acme-dns](utils/acme-dns/) | an acme-dns server, which answers the DNS-01 checks of the wildcard certificates dotdash servers and relays take |
+| [acme-dns](https://morzecrew.github.io/dotdash-utils/latest/utils/acme-dns/) | an acme-dns server, which answers the DNS-01 checks of the wildcard certificates dotdash servers and relays take |
 
 ## Installing one
 
@@ -70,10 +72,12 @@ the first release against one of these minisign public keys:
 ## Layout
 
 ```
-cover-apps/<app>/bundle     a cover app's bundle, and its page beside it
-utils/<bundle>/bundle       a utility's bundle, and its page beside it
+cover-apps/<app>/bundle     a cover app's bundle
+utils/<bundle>/bundle       a utility's bundle
 .github/smoke.d             what the rig checks after installing each cover app
 .github/acme-dns-smoke.d    and acme-dns
+pages/                      the docs site, each bundle's page among them
+                            (`cd pages && uv run zensical serve`)
 ```
 
 Check a bundle change with `morzer release verify --render-check <dir>/bundle`.
