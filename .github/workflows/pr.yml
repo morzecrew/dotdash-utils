@@ -1,0 +1,77 @@
+# A pull request's bundles, each it touches built and smoke-tested
+# (_bundle.yml), never published. Each signs with a key made in the job: the
+# dev and release keys are never given to a pull request. The jobs are
+# bundle-ci's.
+name: pr
+
+on:
+  pull_request:
+    paths:
+      - cover-apps/*/bundle/**
+      - utils/*/bundle/**
+      - .github/*smoke.d/**
+      - .github/workflows/pr.yml
+      - .github/workflows/_bundle.yml
+      - .github/workflows/_main.yml
+      - .github/workflows/main.yml
+      - .github/workflows/release.yml
+      - .github/workflows/_release.yml
+
+permissions: {}
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # The bundles the pull request touches: <group>/<bundle>/bundle/, a cover
+  # app's own smoke hook (NN-<bundle>.sh), every cover app for the hooks they
+  # share, acme-dns for its own, and every bundle for the workflows.
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      bundles: ${{ steps.changes.outputs.bundles }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: changes
+        run: |
+          set -euo pipefail
+          covers="vaultwarden uptime-kuma beszel registry gotify"
+          all="${covers} acme-dns"
+          # The merge commit's first parent is the base branch.
+          names=$(git diff --name-only HEAD^1 HEAD | while read -r f; do
+            case ${f} in
+            cover-apps/*/bundle/* | utils/*/bundle/*) f=${f#*/} && echo "${f%%/*}" ;;
+            .github/smoke.d/[0-9]*-*.sh) f=${f##*/[0-9]*-} && echo "${f%.sh}" ;;
+            .github/smoke.d/*) echo "${covers}" ;;
+            .github/acme-dns-smoke.d/*) echo acme-dns ;;
+            .github/workflows/*) echo "${all}" ;;
+            esac
+          done)
+          bundles=$(tr ' ' '\n' <<<"${names}" | jq -Rnc --arg all "${all}" '[inputs] | unique | map(select(IN($all | splits(" "))))')
+          echo "bundles=${bundles}" | tee -a "${GITHUB_OUTPUT}"
+
+  bundle:
+    needs: changes
+    if: needs.changes.outputs.bundles != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        bundle: ${{ fromJSON(needs.changes.outputs.bundles) }}
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/_bundle.yml
+    with:
+      bundle: ${{ matrix.bundle }}
+      version: 0.0.0-pr.${{ github.event.pull_request.number }}
+      signing: ephemeral
+      # GitHub-hosted, never vars.RUNS_ON: a fork's pull request must not reach
+      # a self-hosted runner.
+      runs-on: ubuntu-24.04

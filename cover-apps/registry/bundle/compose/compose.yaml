@@ -1,0 +1,55 @@
+# The registry as published, one container, on the network of the site in
+# front of it and no other: it publishes no port, and only that site reaches
+# it, as http://registry:5000. Strangers get upstream's empty page at / and a
+# password prompt at /v2/. Before the registry starts, seed/seed.sh puts the
+# image the `image` parameter names into its storage, once, and refuses to
+# start without a bcrypt line in htpasswd. Upstream's configuration otherwise,
+# with its debug server kept inside the container.
+services:
+  app:
+    image: ${REGISTRY_IMAGE_APP:?set by morzer}
+    entrypoint: ["sh", "-c", "sh /seed/seed.sh && exec registry serve /etc/distribution/config.yml"]
+    restart: unless-stopped
+    # Root in the container, as published, with no capability: it writes only
+    # to its volume, which is root's, and /tmp.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    pids_limit: 128
+    environment:
+      REGISTRY_AUTH: htpasswd
+      REGISTRY_AUTH_HTPASSWD_PATH: /run/secrets/htpasswd
+      REGISTRY_AUTH_HTPASSWD_REALM: ${REGISTRY_PARAM_REALM:-Registry Realm}
+      # Upstream's file serves metrics and pprof on :5001 to anyone on the
+      # network, and logs at debug.
+      REGISTRY_HTTP_DEBUG_ADDR: 127.0.0.1:5001
+      REGISTRY_LOG_LEVEL: info
+      SEED_IMAGE: ${REGISTRY_PARAM_IMAGE:?the registry needs an image to hold}
+    secrets: [htpasswd]
+    volumes:
+      - data:/var/lib/registry
+      - ${REGISTRY_RELEASE_DIR:?set by morzer}/seed:/seed:ro
+    tmpfs:
+      - /tmp:size=16m
+    networks:
+      site:
+        aliases: [registry]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:5000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+
+volumes:
+  data: {}
+
+secrets:
+  htpasswd: {file: "${REGISTRY_SECRETS_DIR:?set by morzer}/htpasswd"}
+
+networks:
+  site:
+    name: ${REGISTRY_PARAM_NETWORK:-dotdash-relay_edge}
+    external: true

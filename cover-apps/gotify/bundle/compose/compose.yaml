@@ -1,0 +1,58 @@
+# Gotify as published, one container, on the network of the site in front of
+# it and no other: it publishes no port, and only that site reaches it, as
+# http://gotify:8080. Strangers get its login page. Its one account, admin,
+# takes the admin_password secret as its password. Upstream reads that only
+# from the environment, so the command below hands it over from the secret.
+# It refuses to start without one, as upstream would otherwise make
+# admin/admin. Registration is off, as upstream ships it.
+services:
+  app:
+    image: ${GOTIFY_IMAGE_APP:?set by morzer}
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        pass=$$(cat /run/secrets/admin_password) && [ -n "$$pass" ]
+        || { echo "gotify: the admin_password secret is empty" >&2; exit 1; };
+        GOTIFY_DEFAULTUSER_PASS=$$pass exec ./gotify-app serve
+    restart: unless-stopped
+    # Root in the container, as published, with no capability: it writes only
+    # to its volume, which is root's.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    pids_limit: 128
+    environment:
+      GOTIFY_SERVER_PORT: "8080"
+      GOTIFY_REGISTRATION: "false"
+      # The site in front names the visitor in X-Forwarded-For, which the log
+      # then names. Only the containers on the site's network reach this one.
+      GOTIFY_SERVER_TRUSTEDPROXIES: "[10.0.0.0/8,172.16.0.0/12,192.168.0.0/16]"
+    secrets: [admin_password]
+    volumes:
+      - data:/app/data
+    tmpfs:
+      - /tmp:size=16m
+    networks:
+      site:
+        aliases: [gotify]
+    healthcheck:
+      # The image's own check, on the port set above.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+
+volumes:
+  data: {}
+
+secrets:
+  admin_password: {file: "${GOTIFY_SECRETS_DIR:?set by morzer}/admin_password"}
+
+networks:
+  site:
+    name: ${GOTIFY_PARAM_NETWORK:-dotdash-relay_edge}
+    external: true

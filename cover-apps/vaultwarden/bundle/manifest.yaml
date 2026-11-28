@@ -1,0 +1,49 @@
+api_version: selfhost/v1alpha1
+kind: application-release
+metadata:
+  name: vaultwarden
+  version: 0.0.0
+  description: Vaultwarden as published, its login page served behind the site of the machine it runs on
+  vendor: morzecrew
+  release_notes: RELEASE.md
+providers:
+  runtime: {name: compose}
+  health: {name: http}
+runtimes:
+  compose:
+    files:
+      - compose/compose.yaml
+    options:
+      project: vaultwarden
+compatibility:
+  min_manager_version: "0.16.0"
+  # The image below is upstream's, pinned here and moved by Renovate, never by
+  # bundle-ci's pin.sh: this is what a release declares. Vaultwarden migrates
+  # its SQLite as it starts, but the database holds no account (signups and
+  # invitations are off), and an older Vaultwarden starts on one a newer one
+  # migrated.
+  rollback_safe: true
+  database: none
+requirements:
+  architectures: [amd64, arm64]
+  tools:
+    docker: ">=28.0.0"
+    compose: ">=2.35.0"
+  memory: 64MiB
+  disk: 512MiB
+parameters:
+  network:
+    type: string
+    default: dotdash-relay_edge
+    description: "The Docker network of the site in front, which reaches this app as http://vaultwarden:8080: dotdash-relay_edge on a relay, dotdash_edge on a server. It must exist before this app is applied"
+    services: []
+  domain:
+    type: string
+    required: true
+    description: "The domain the site in front serves, such as vault.example.com: Vaultwarden names https://<domain> as its address, in /api/config to anyone who asks"
+    services: [app]
+images:
+  app: ghcr.io/dani-garcia/vaultwarden:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f
+health:
+  checks:
+    - {name: app, type: command, command: ["hooks/healthy"], timeout: 30s, start_period: 60s}

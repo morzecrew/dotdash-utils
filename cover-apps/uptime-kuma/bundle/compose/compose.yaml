@@ -1,0 +1,53 @@
+# Uptime Kuma as published, one container, on the network of the site in
+# front of it and no other: it publishes no port, and only that site reaches
+# it, as http://uptime-kuma:3001. Strangers get its status page; the
+# dashboard asks for the admin's password, and its first-run page is never
+# served: setup/setup.js makes the admin account and the page on a copy of the
+# server that listens on the container's loopback alone, before the server
+# the site reaches starts.
+services:
+  app:
+    image: ${UPTIME_KUMA_IMAGE_APP:?set by morzer}
+    # The image's own entrypoint (dumb-init) runs this.
+    command: ["sh", "-c", "node /setup/setup.js && exec node server/server.js"]
+    restart: unless-stopped
+    # As published, rootless: the image's user, node (1000), owns its volume.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 128
+    environment:
+      # SQLite, so its database setup page never shows either.
+      UPTIME_KUMA_DB_TYPE: sqlite
+      STATUS_NAME: ${UPTIME_KUMA_PARAM_NAME:?the page needs a name}
+      STATUS_DOMAIN: ${UPTIME_KUMA_PARAM_DOMAIN:?the site needs a domain}
+      STATUS_MONITORS: ${UPTIME_KUMA_PARAM_MONITORS:-none}
+    secrets: [admin_password]
+    volumes:
+      - data:/app/data
+      - ${UPTIME_KUMA_RELEASE_DIR:?set by morzer}/setup:/setup:ro
+    tmpfs:
+      - /tmp:size=16m
+    networks:
+      site:
+        aliases: [uptime-kuma]
+    healthcheck:
+      # The image's own check, a small Go binary asking the server for /.
+      test: ["CMD", "extra/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 3m
+      start_interval: 2s
+
+volumes:
+  data: {}
+
+secrets:
+  admin_password: {file: "${UPTIME_KUMA_SECRETS_DIR:?set by morzer}/admin_password"}
+
+networks:
+  site:
+    name: ${UPTIME_KUMA_PARAM_NETWORK:-dotdash_edge}
+    external: true

@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- **vaultwarden**: Vaultwarden as published, behind a server's or relay's site, showing strangers only its login page. Signups, invitations, the admin panel and icon downloads are off, so it calls out to nothing, and its login limit counts the visitor the site names.
+
+- **uptime-kuma**: Uptime Kuma 2 as published, a public status page of the monitors you list, with a dashboard behind the `admin_password` secret. Its first-run page is never served: setup runs on a loopback-only copy before the site reaches it, with the update check off.
+
+- **beszel**: the Beszel hub as published, showing strangers only its login page. Its account is made at the first start from `email` and the `password_env` secret, and a check before every start refuses a malformed one, so no visitor is ever offered the account.
+
+- **registry**: the CNCF Distribution registry as published, a password prompt at `/v2/` from the `htpasswd` secret, showing no version. Before its first start it holds the image `image` names, one layer of random bytes, so each install differs and its backups hold something.
+
+- **gotify**: Gotify as published, showing strangers only its login page. Its `admin` account takes the `admin_password` secret, never upstream's `admin`, registration is off, and it calls out to nothing.
+
+- **acme-dns**: an acme-dns server for the DNS-01 checks of dotdash's wildcard certificates, taking new registrations only while `registration` is on. An install of `dotdash-acme-dns` moves here with its registrations, once it trusts this repository's key.
+
+[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.0.0...HEAD

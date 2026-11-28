@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# The app's container reports healthy: its own check, the image's
+# /healthcheck.sh, asks it for /alive.
+set -euo pipefail
+project=${VAULTWARDEN_COMPOSE_PROJECT:-vaultwarden}
+health=$(docker compose -p "$project" ps --format '{{.Service}}={{.Health}}' | sed -n 's/^app=//p')
+[ "$health" = healthy ] || { echo "Vaultwarden is not healthy: ${health:-not running}" >&2; exit 1; }
+echo "Vaultwarden is up"

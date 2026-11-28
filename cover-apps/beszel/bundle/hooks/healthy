@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# The app's container reports healthy: its own check, `beszel health`, asks it
+# for /api/health.
+set -euo pipefail
+project=${BESZEL_COMPOSE_PROJECT:-beszel}
+health=$(docker compose -p "$project" ps --format '{{.Service}}={{.Health}}' | sed -n 's/^app=//p')
+[ "$health" = healthy ] || { echo "Beszel is not healthy: ${health:-not running}" >&2; exit 1; }
+echo "Beszel is up"

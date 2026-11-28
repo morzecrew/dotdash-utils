@@ -1,0 +1,51 @@
+# Vaultwarden as published, one container, on the network of the site in
+# front of it and no other: it publishes no port, and only that site reaches
+# it, as http://vaultwarden:8080. Nothing but its login page is public:
+# signups and invitations are off, and with no ADMIN_TOKEN /admin answers
+# that the admin panel is disabled. Everything else is upstream's default.
+services:
+  app:
+    image: ${VAULTWARDEN_IMAGE_APP:?set by morzer}
+    restart: unless-stopped
+    # Root in the container, as published, with no capability: it writes only
+    # to its volume, which is root's.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    pids_limit: 128
+    environment:
+      # Its address in /api/config and its links; unset, it says http://localhost.
+      DOMAIN: https://${VAULTWARDEN_PARAM_DOMAIN:?the site needs a domain}
+      ROCKET_PORT: "8080"
+      SIGNUPS_ALLOWED: "false"
+      INVITATIONS_ALLOWED: "false"
+      SHOW_PASSWORD_HINT: "false"
+      # No fetch on a stranger's behalf: /icons/<domain>/icon.png answers from
+      # the cache, which stays empty.
+      DISABLE_ICON_DOWNLOAD: "true"
+      # The site in front names the visitor in X-Forwarded-For, which the login
+      # limit and the log then count. It is taken only from a private address,
+      # and only the containers on the site's network reach this one.
+      IP_HEADER: X-Forwarded-For
+      IP_HEADER_TRUSTED_PROXIES: local
+    volumes:
+      - data:/data
+    networks:
+      site:
+        aliases: [vaultwarden]
+    healthcheck:
+      test: ["CMD", "/healthcheck.sh"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+
+volumes:
+  data: {}
+
+networks:
+  site:
+    name: ${VAULTWARDEN_PARAM_NETWORK:-dotdash-relay_edge}
+    external: true

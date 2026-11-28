@@ -1,0 +1,58 @@
+api_version: selfhost/v1alpha1
+kind: application-release
+metadata:
+  name: registry
+  version: 0.0.0
+  description: The CNCF Distribution registry as published, behind a password, served behind the site of the machine it runs on
+  vendor: morzecrew
+  release_notes: RELEASE.md
+providers:
+  runtime: {name: compose}
+  secrets: {name: sops-age}
+  health: {name: http}
+runtimes:
+  compose:
+    files:
+      - compose/compose.yaml
+    options:
+      project: registry
+secrets:
+  source: /etc/registry/secrets.sops.yaml
+  render_to: /run/registry/secrets
+  schema: secrets.schema.yaml
+compatibility:
+  min_manager_version: "0.16.0"
+  # The image below is upstream's, pinned here and moved by Renovate, never by
+  # bundle-ci's pin.sh: this is what a release declares. The registry keeps
+  # images as files in its volume, laid out as every 2.x and 3.x release lays
+  # them out, with no database to migrate.
+  rollback_safe: true
+  database: none
+requirements:
+  architectures: [amd64, arm64]
+  tools:
+    docker: ">=28.0.0"
+    compose: ">=2.35.0"
+  memory: 64MiB
+  disk: 256MiB
+parameters:
+  network:
+    type: string
+    default: dotdash-relay_edge
+    description: "The Docker network of the site in front, which reaches this app as http://registry:5000: dotdash-relay_edge on a relay, dotdash_edge on a server. It must exist before this app is applied"
+    services: []
+  image:
+    type: string
+    required: true
+    description: "The image the registry holds from its first start, <repository>:<tag>, such as team/api:1.4.2: one layer of random bytes, a few MiB, so it differs on every install"
+    services: [app]
+  realm:
+    type: string
+    default: Registry Realm
+    description: "What the password prompt names, in the Www-Authenticate header every /v2/ request without a password gets. The default is the example upstream's configuration page gives"
+    services: [app]
+images:
+  app: docker.io/library/registry:3.1.2@sha256:82f6ff4a7f982960c8aa51617fea3aabc485df6e55cce80d22deb1de36f1bc3c
+health:
+  checks:
+    - {name: app, type: command, command: ["hooks/healthy"], timeout: 30s, start_period: 60s}

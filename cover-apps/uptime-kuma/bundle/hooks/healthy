@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# The app's container reports healthy: its own check, the image's
+# extra/healthcheck, asks the server that faces the site for /.
+set -euo pipefail
+project=${UPTIME_KUMA_COMPOSE_PROJECT:-uptime-kuma}
+health=$(docker compose -p "$project" ps --format '{{.Service}}={{.Health}}' | sed -n 's/^app=//p')
+[ "$health" = healthy ] || { echo "Uptime Kuma is not healthy: ${health:-not running}" >&2; exit 1; }
+echo "Uptime Kuma is up"

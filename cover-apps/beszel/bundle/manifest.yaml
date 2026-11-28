@@ -1,0 +1,66 @@
+api_version: selfhost/v1alpha1
+kind: application-release
+metadata:
+  name: beszel
+  version: 0.0.0
+  description: The Beszel hub as published, its login page served behind the site of the machine it runs on
+  vendor: morzecrew
+  release_notes: RELEASE.md
+providers:
+  runtime: {name: compose}
+  secrets: {name: sops-age}
+  health: {name: http}
+runtimes:
+  compose:
+    files:
+      - compose/compose.yaml
+    options:
+      project: beszel
+secrets:
+  source: /etc/beszel/secrets.sops.yaml
+  render_to: /run/beszel/secrets
+  schema: secrets.schema.yaml
+operations:
+  # Not a migration: the check, before every start, that the account Beszel
+  # makes at its first start gets a password (hooks/migrate). So no
+  # `database: none`, which refuses any migrate step; as rollback_safe is
+  # false, no update was unattended anyway.
+  migrate:
+    kind: hook
+    command: ["hooks/migrate"]
+    timeout: 30s
+compatibility:
+  min_manager_version: "0.16.0"
+  # The image below is upstream's, pinned here and moved by Renovate, never by
+  # bundle-ci's pin.sh: this is what a release declares. Beszel's PocketBase
+  # migrates its database forward as it starts, and an older release does not
+  # promise to start on a database a newer one migrated.
+  rollback_safe: false
+requirements:
+  architectures: [amd64, arm64]
+  tools:
+    docker: ">=28.0.0"
+    compose: ">=2.35.0"
+  memory: 64MiB
+  disk: 256MiB
+parameters:
+  network:
+    type: string
+    default: dotdash-relay_edge
+    description: "The Docker network of the site in front, which reaches this app as http://beszel:8090: dotdash-relay_edge on a relay, dotdash_edge on a server. It must exist before this app is applied"
+    services: []
+  domain:
+    type: string
+    required: true
+    description: "The domain the site in front serves, such as monitor.example.com: Beszel names https://<domain> as its address"
+    services: [app]
+  email:
+    type: string
+    required: true
+    description: "The email address the account signs in with, made at Beszel's first start. Beszel sends it nothing, and strangers never see it"
+    services: [app]
+images:
+  app: docker.io/henrygd/beszel:0.21.2@sha256:b0be90bd4aee2993fde763032a5098ce4386fba43cfe5031ec017b8d9e8c97a2
+health:
+  checks:
+    - {name: app, type: command, command: ["hooks/healthy"], timeout: 30s, start_period: 60s}

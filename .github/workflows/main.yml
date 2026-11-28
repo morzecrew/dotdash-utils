@@ -1,0 +1,77 @@
+# The dev channel: a push to main builds each bundle whose files changed,
+# smoke-tests it and publishes it as its dev version, moving `main`
+# (_main.yml). A run by hand builds the one named, or all of them.
+name: main
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - cover-apps/*/bundle/**
+      - utils/*/bundle/**
+      - .github/*smoke.d/**
+  workflow_dispatch:
+    inputs:
+      bundle:
+        description: The bundle to build and publish, or all of them
+        type: choice
+        options: [all, vaultwarden, uptime-kuma, beszel, registry, gotify, acme-dns]
+        default: all
+
+permissions: {}
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      bundles: ${{ steps.changes.outputs.bundles }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+          WANT: ${{ inputs.bundle }}
+        run: |
+          set -euo pipefail
+          covers="vaultwarden uptime-kuma beszel registry gotify"
+          all="${covers} acme-dns"
+          if [ -n "${WANT}" ]; then
+            if [ "${WANT}" = all ]; then names=${all}; else names=${WANT}; fi
+          elif files=$(git diff --name-only "${BEFORE}" "${GITHUB_SHA}" 2>/dev/null); then
+            names=$(while read -r f; do
+              case ${f} in
+              cover-apps/*/bundle/* | utils/*/bundle/*) f=${f#*/} && echo "${f%%/*}" ;;
+              .github/smoke.d/[0-9]*-*.sh) f=${f##*/[0-9]*-} && echo "${f%.sh}" ;;
+              .github/smoke.d/*) echo "${covers}" ;;
+              .github/acme-dns-smoke.d/*) echo acme-dns ;;
+              esac
+            done <<<"${files}")
+          else
+            names=${all}
+          fi
+          bundles=$(tr ' ' '\n' <<<"${names}" | jq -Rnc --arg all "${all}" '[inputs] | unique | map(select(IN($all | splits(" "))))')
+          echo "bundles=${bundles}" | tee -a "${GITHUB_OUTPUT}"
+
+  bundle:
+    needs: changes
+    if: needs.changes.outputs.bundles != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        bundle: ${{ fromJSON(needs.changes.outputs.bundles) }}
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/_main.yml
+    with:
+      bundle: ${{ matrix.bundle }}
+    secrets:
+      minisign-key: ${{ secrets.MINISIGN_DEV_KEY }}
