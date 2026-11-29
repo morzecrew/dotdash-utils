@@ -27,6 +27,10 @@ services:
       # host. Agents could still dial in; none is set up.
       DISABLE_SSH: "true"
       CHECK_UPDATES: "false"
+      # No Multipath TCP on its port: Go 1.24+ listens with it by default, and
+      # on a kernel without the October 2026 fix an IPv4 MPTCP listener can be
+      # taken over remotely.
+      GODEBUG: multipathtcp=0
     volumes:
       - data:/beszel_data
     tmpfs:

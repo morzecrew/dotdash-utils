@@ -29,6 +29,10 @@ services:
       # The site in front names the visitor in X-Forwarded-For, which the log
       # then names. Only the containers on the site's network reach this one.
       GOTIFY_SERVER_TRUSTEDPROXIES: "[10.0.0.0/8,172.16.0.0/12,192.168.0.0/16]"
+      # No Multipath TCP on its port: Go 1.24+ listens with it by default, and
+      # on a kernel without the October 2026 fix an IPv4 MPTCP listener can be
+      # taken over remotely.
+      GODEBUG: multipathtcp=0
     secrets: [admin_password]
     volumes:
       - data:/app/data

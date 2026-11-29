@@ -8,6 +8,10 @@
 x-env: &env
   ZONE: ${DOTDASH_ACME_DNS_DOMAIN:?install with --domain}
   API_TLS: ${DOTDASH_ACME_DNS_PARAM_API_TLS:-letsencrypt}
+  # No Multipath TCP on 53/tcp and 443: Go 1.24+ listens with it by default,
+  # and on a kernel without the October 2026 fix an IPv4 MPTCP listener can be
+  # taken over remotely.
+  GODEBUG: multipathtcp=0
 
 services:
   acme-dns:
