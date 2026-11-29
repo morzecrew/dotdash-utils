@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-29
+
 ### Security
 
 - **beszel**, **gotify**, **registry**, **acme-dns**: their Go programs listened with Multipath TCP, as Go 1.24+ does by default; acme-dns on its published 53/tcp and 443. On a kernel without the October 2026 fix, an IPv4 MPTCP listener can be taken over remotely. They listen with plain TCP now.
@@ -27,5 +29,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **acme-dns**: an acme-dns server for the DNS-01 checks of dotdash's wildcard certificates, taking new registrations only while `registration` is on. An install of `dotdash-acme-dns` moves here with its registrations, once it trusts this repository's key.
 
-[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/morzecrew/dotdash-utils/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.0.0...v0.1.0
