@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-29
+
 ### Security
 
 - **beszel**, **gotify**, **registry**, **acme-dns**: their Go programs listened with Multipath TCP, as Go 1.24+ does by default; acme-dns on its published 53/tcp and 443. On a kernel without the October 2026 fix, an IPv4 MPTCP listener can be taken over remotely. They listen with plain TCP now.
