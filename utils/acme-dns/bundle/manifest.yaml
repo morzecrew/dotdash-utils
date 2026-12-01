@@ -78,7 +78,7 @@ images:
 
 tasks:
   register:
-    description: "Register a parent domain, such as s.example.com, while registration=true: prints the CNAME to add at its DNS host and the JSON for the acme_dns secret of each server or relay under it; --hint instead registers dotdash's sync hint, printing the JSON the manager takes"
+    description: "With registration=true, register a parent such as s.example.com (prints its CNAME and the acme_dns secret), or --hint, dotdash's sync hint (prints the JSON the manager takes)"
     service: register
     command: ["/task/register.sh"]
     args: true
