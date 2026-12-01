@@ -71,7 +71,10 @@ parameters:
     services: [acme-dns]
 
 images:
-  acme-dns: docker.io/joohoi/acme-dns:v2.0.2@sha256:8d327df58b1c9f6361c76734f9761a108fa4f12cf7ca94440a0404a28f75de62
+  # Upstream's v2.0.2 never renews its API certificate while it runs, and its
+  # image builds the default branch rather than the tag: platform-images
+  # builds the tag's source with the fix (acme-dns/acme-dns#410), a drop-in.
+  acme-dns: ghcr.io/morzecrew/acme-dns:2.0.2@sha256:1cc5b4a640043fcbe45619802f78dea71928fade76e1a7898e277bd7801cf4b2
 
 tasks:
   register:

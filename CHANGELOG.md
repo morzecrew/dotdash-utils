@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **acme-dns**: it never renewed its own API certificate while it ran. Every renewal check failed with `has nil cache`, and only a restart renewed it, so the API, and every certificate taken through it, would have stopped once that certificate expired. It runs v2.0.2 with upstream's unreleased fix now, built from the tag's source.
+
 ## [0.1.1] - 2026-11-29
 
 ### Security
