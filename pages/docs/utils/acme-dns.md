@@ -1,7 +1,10 @@
 # acme-dns
 
-An [acme-dns](https://github.com/joohoi/acme-dns) server, upstream's image as
-published, pinned by tag and digest. It answers the DNS-01 checks of the
+An [acme-dns](https://github.com/acme-dns/acme-dns) server, pinned by tag and
+digest: v2.0.2's source, built by
+[platform-images](https://github.com/morzecrew/platform-images/tree/main/images/acme-dns)
+with the one fix no release carries yet, so it renews its own API certificate
+while it runs (acme-dns/acme-dns#410). It answers the DNS-01 checks of the
 wildcard certificates dotdash servers and relays take under
 `cert_issuer=acme-dns`: setting a server or relay on it is in dotdash's
 [Certificates](https://morzecrew.github.io/dotdash/latest/server/certificates/#an-acme-dns-server).
