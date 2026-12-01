@@ -855,6 +855,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#012-2026-12-01" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        0.1.2 - 2026-12-01
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.2 - 2026-12-01">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fixed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#011-2026-11-29" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -975,6 +1003,34 @@
       </span>
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#012-2026-12-01" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        0.1.2 - 2026-12-01
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.2 - 2026-12-01">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fixed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1117,7 +1173,12 @@
 <p>All notable changes to this project are documented in this file.</p>
 <p>The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>,
 and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
-<h2 id="unreleased"><a href="https://github.com/morzecrew/dotdash-utils/compare/v0.1.1...HEAD">Unreleased</a><a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h2 id="unreleased"><a href="https://github.com/morzecrew/dotdash-utils/compare/v0.1.2...HEAD">Unreleased</a><a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h2 id="012-2026-12-01"><a href="https://github.com/morzecrew/dotdash-utils/compare/v0.1.1...v0.1.2">0.1.2</a> - 2026-12-01<a class="headerlink" href="#012-2026-12-01" title="Permanent link">&para;</a></h2>
+<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>acme-dns</strong>: it never renewed its own API certificate while it ran. Every renewal check failed with <code>has nil cache</code>, and only a restart renewed it, so the API, and every certificate taken through it, would have stopped once that certificate expired. It runs v2.0.2 with upstream's unreleased fix now.</li>
+</ul>
 <h2 id="011-2026-11-29"><a href="https://github.com/morzecrew/dotdash-utils/compare/v0.1.0...v0.1.1">0.1.1</a> - 2026-11-29<a class="headerlink" href="#011-2026-11-29" title="Permanent link">&para;</a></h2>
 <h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">&para;</a></h3>
 <ul>
