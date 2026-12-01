@@ -84,6 +84,24 @@ Registration is off by default, as anyone who reaches port 443 could
 otherwise register, each time costing a password hash and a row on a small
 machine.
 
+## A sync hint for dotdash's manager
+
+The same install can hold the
+[sync hint](https://morzecrew.github.io/dotdash/latest/manager/#sync-hint):
+a name in its zone whose TXT the manager changes after each publish, so
+machines fetch within a minute and otherwise leave the bucket alone. It is a
+registration of its own, so its credential can't answer a certificate's
+check, nor a certificate's change the hint:
+
+```sh
+sudo morzer config set registration=true
+sudo morzer task run register --output -- --hint
+sudo morzer config set registration=false
+```
+
+Paste the line it prints into the manager. Machines read the name itself,
+so nothing goes into any zone at your DNS host.
+
 ## One install for servers, another for relays
 
 Each parent's `_acme-challenge` `CNAME` is public and names the zone it
@@ -98,6 +116,7 @@ install, with its own zone under its own domain, on its own machine.
 | Task | |
 | --- | --- |
 | `register --output -- <parent>` | registers a parent, with `registration=true`: prints its `CNAME` and the `acme_dns` secret of every machine under it |
+| `register --output -- --hint` | registers dotdash's sync hint, with `registration=true`: prints the JSON the manager takes, the name machines read included |
 
 ## Health
 
