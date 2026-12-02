@@ -760,6 +760,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-sync-hint-for-dotdashs-manager" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A sync hint for dotdash's manager
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#one-install-for-servers-another-for-relays" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1013,6 +1024,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-sync-hint-for-dotdashs-manager" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A sync hint for dotdash's manager
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#one-install-for-servers-another-for-relays" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1229,6 +1251,19 @@ With <code>registration=false</code> it says to turn registration on, and does n
 Registration is off by default, as anyone who reaches port 443 could
 otherwise register, each time costing a password hash and a row on a small
 machine.</p>
+<h2 id="a-sync-hint-for-dotdashs-manager">A sync hint for dotdash's manager<a class="headerlink" href="#a-sync-hint-for-dotdashs-manager" title="Permanent link">&para;</a></h2>
+<p>The same install can hold the
+<a href="https://morzecrew.github.io/dotdash/latest/manager/#sync-hint">sync hint</a>:
+a name in its zone whose TXT the manager changes after each publish, so
+machines fetch within a minute and otherwise leave the bucket alone. It is a
+registration of its own, so its credential can't answer a certificate's
+check, nor a certificate's change the hint:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>morzer<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">registration</span><span class="o">=</span><span class="nb">true</span>
+sudo<span class="w"> </span>morzer<span class="w"> </span>task<span class="w"> </span>run<span class="w"> </span>register<span class="w"> </span>--output<span class="w"> </span>--<span class="w"> </span>--hint
+sudo<span class="w"> </span>morzer<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">registration</span><span class="o">=</span><span class="nb">false</span>
+</code></pre></div>
+<p>Paste the line it prints into the manager. Machines read the name itself,
+so nothing goes into any zone at your DNS host.</p>
 <h2 id="one-install-for-servers-another-for-relays">One install for servers, another for relays<a class="headerlink" href="#one-install-for-servers-another-for-relays" title="Permanent link">&para;</a></h2>
 <p>Each parent's <code>_acme-challenge</code> <code>CNAME</code> is public and names the zone it
 points into. With the servers' and the relays' parents in one zone, anyone
@@ -1248,6 +1283,10 @@ install, with its own zone under its own domain, on its own machine.</p>
 <tr>
 <td><code>register --output -- &lt;parent&gt;</code></td>
 <td>registers a parent, with <code>registration=true</code>: prints its <code>CNAME</code> and the <code>acme_dns</code> secret of every machine under it</td>
+</tr>
+<tr>
+<td><code>register --output -- --hint</code></td>
+<td>registers dotdash's sync hint, with <code>registration=true</code>: prints the JSON the manager takes, the name machines read included</td>
 </tr>
 </tbody>
 </table>
