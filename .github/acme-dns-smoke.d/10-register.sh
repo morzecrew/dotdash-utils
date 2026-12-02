@@ -14,7 +14,15 @@ grep -qF 'config set registration=true' <<<"${out}" || die "register with regist
 ! registers || die "the API took a registration with registration off"
 sudo morzer config set registration=true >/dev/null || die "could not set registration=true"
 out=$(sudo morzer task run register --output -- s.rig.invalid. 2>&1) || die "register failed: $(tail -3 <<<"${out}")"
+# A registration for dotdash's sync hint: no CNAME, the name machines read
+# and the server's URL in the JSON the manager takes.
+hint=$(sudo morzer task run register --output -- --hint 2>&1) || die "register --hint failed: $(tail -3 <<<"${hint}")"
 sudo morzer config set registration=false >/dev/null || die "could not set registration=false"
+! grep -q CNAME <<<"${hint}" || die "register --hint printed a CNAME"
+jq -e '(.username | length > 0) and (.password | length > 0) and (.fulldomain == .subdomain + ".auth.rig.invalid")
+  and .server_url == "http://auth.rig.invalid:443"' <<<"$(grep -m1 '^{' <<<"${hint}")" >/dev/null ||
+  die "register --hint printed no registration with its name: ${hint}"
+echo "${0##*/}: register --hint gives a registration of its own with the name machines read, and no CNAME"
 ! registers || die "the API still took a registration after registration=false"
 grep -qE '^_acme-challenge\.s\.rig\.invalid\.  CNAME  [0-9a-f-]+\.auth\.rig\.invalid\.$' <<<"${out}" ||
   die "register printed no CNAME for s.rig.invalid"

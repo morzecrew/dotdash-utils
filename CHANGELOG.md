@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **acme-dns**: `register --hint` registers dotdash's sync hint, a name the manager changes after each publish and machines read before they fetch, and prints the JSON the manager takes, with no CNAME to add.
+
 ## [0.1.2] - 2026-12-01
 
 ### Fixed
