@@ -74,7 +74,7 @@ images:
   # Upstream's v2.0.2 never renews its API certificate while it runs, and its
   # image builds the default branch rather than the tag: platform-images
   # builds the tag's source with the fix (acme-dns/acme-dns#410), a drop-in.
-  acme-dns: ghcr.io/morzecrew/acme-dns:2.0.2@sha256:f88536e146cdbb1604788797007c7a7b1135468e3ae246e1a7de4ba1c7ef5153
+  acme-dns: ghcr.io/morzecrew/acme-dns:2.0.2@sha256:780fa8478aabb9fe8dcf6fae8c964ae06c958ed5f7ee7520af9f8ac7006c4733
 
 tasks:
   register:
