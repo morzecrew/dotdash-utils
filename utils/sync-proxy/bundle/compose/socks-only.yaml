@@ -1,0 +1,9 @@
+# The socks-only profile: the SOCKS5 proxy alone is published, and the Xray
+# template leaves the HTTP inbound out.
+services:
+  proxy:
+    ports: !override
+      - "${DOTDASH_SYNC_PROXY_PARAM_LISTEN-}:${DOTDASH_SYNC_PROXY_PARAM_SOCKS_PORT:-1080}:1080/tcp"
+  check:
+    environment:
+      PROXIES: socks

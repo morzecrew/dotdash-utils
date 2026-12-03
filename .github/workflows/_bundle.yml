@@ -9,7 +9,7 @@ on:
   workflow_call:
     inputs:
       bundle:
-        description: "The bundle: vaultwarden, uptime-kuma, beszel, registry, gotify or acme-dns"
+        description: "The bundle: vaultwarden, uptime-kuma, beszel, registry, gotify, acme-dns or sync-proxy"
         type: string
         required: true
       version:
@@ -51,7 +51,9 @@ jobs:
   # without. The cover apps share .github/smoke.d, each hook skipping the
   # others; pre-apply sets the secrets that take a form. acme-dns: the rig's
   # zone and loopback address, the API on plain HTTP, since no CA reaches a
-  # rig.
+  # rig. sync-proxy: a name the rig reaches and one that resolves to loopback,
+  # so the check task sees a handshake go through and a private address
+  # refused; its pre-apply hook sets the users secret.
   bundle:
     permissions:
       contents: read
@@ -70,10 +72,10 @@ jobs:
       runs-on: ${{ inputs.runs-on }}
       # One run builds several bundles: each archive travels under its own name.
       artifact: ${{ inputs.bundle }}
-      bundle-dir: ${{ inputs.bundle == 'acme-dns' && 'utils' || 'cover-apps' }}/${{ inputs.bundle }}/bundle
-      version-paths: ${{ inputs.bundle == 'acme-dns' && 'utils' || 'cover-apps' }}/${{ inputs.bundle }}/bundle
+      bundle-dir: ${{ contains(fromJSON('["acme-dns", "sync-proxy"]'), inputs.bundle) && 'utils' || 'cover-apps' }}/${{ inputs.bundle }}/bundle
+      version-paths: ${{ contains(fromJSON('["acme-dns", "sync-proxy"]'), inputs.bundle) && 'utils' || 'cover-apps' }}/${{ inputs.bundle }}/bundle
       package: dotdash-utils/${{ inputs.bundle }}
-      smoke-hooks: ${{ inputs.bundle == 'acme-dns' && '.github/acme-dns-smoke.d' || '.github/smoke.d' }}
+      smoke-hooks: ${{ contains(fromJSON('["acme-dns", "sync-proxy"]'), inputs.bundle) && format('.github/{0}-smoke.d', inputs.bundle) || '.github/smoke.d' }}
       # Upstream's images, pinned in each manifest and moved by Renovate.
       components: ""
       schema-image: ""
@@ -86,7 +88,8 @@ jobs:
         "beszel": "",
         "registry": "",
         "gotify": "admin_password",
-        "acme-dns": ""
+        "acme-dns": "",
+        "sync-proxy": ""
         }')[inputs.bundle] }}
       init-args: >-
         ${{ fromJSON('{
@@ -95,7 +98,8 @@ jobs:
         "beszel": "--set domain=monitor.example.com --set email=admin@example.com",
         "registry": "--set image=team/api:1.4.2",
         "gotify": "",
-        "acme-dns": "--domain auth.rig.invalid --set address=127.0.0.1 --set nameserver=ns.rig.invalid --set api_tls=none"
+        "acme-dns": "--domain auth.rig.invalid --set address=127.0.0.1 --set nameserver=ns.rig.invalid --set api_tls=none",
+        "sync-proxy": "--set destinations=example.com,localhost"
         }')[inputs.bundle] }}
       # smoke-update installs the published :main, or :stable for a release,
       # first, trusting its key.

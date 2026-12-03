@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Healthy while the container's own check passes: a request through Xray's
+# loopback-only health inbound reaches its metrics, so Xray runs on the
+# resolved config and routes.
+set -euo pipefail
+project=${DOTDASH_SYNC_PROXY_COMPOSE_PROJECT:-dotdash-sync-proxy}
+health=$(docker compose -p "$project" ps --format '{{.Service}}={{.Health}}' | sed -n 's/^proxy=//p')
+if [ "$health" != healthy ]; then
+  echo "the proxy is not healthy (${health:-not running}): \`docker compose -p $project logs proxy\` says why;" \
+    "the image refuses a users secret it can't read, with the line it refused" >&2
+  exit 1
+fi
+echo "the proxy answers"

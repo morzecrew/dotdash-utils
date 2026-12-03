@@ -1,0 +1,84 @@
+# dotdash-sync-proxy: one Xray, an HTTP (CONNECT) proxy and a SOCKS5 proxy
+# for morzer's targets, which let a login of the users secret through to the
+# names destinations lists, on the ports ports lists, and nowhere else
+# (templates/routing.json.tmpl).
+#
+# Compose sees only what morzer gives it: DOTDASH_SYNC_PROXY_IMAGE_*,
+# DOTDASH_SYNC_PROXY_PARAM_*, DOTDASH_SYNC_PROXY_SECRETS_DIR and
+# DOTDASH_SYNC_PROXY_RELEASE_DIR.
+
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: local
+    options: {max-size: 10m, max-file: "3"}
+
+services:
+  proxy:
+    <<: *hardened
+    image: ${DOTDASH_SYNC_PROXY_IMAGE_XRAY:?set by morzer}
+    restart: unless-stopped
+    # The image's own uid 65532, never root.
+    pids_limit: 128
+    # Xray holds 30 to 60 MiB under load; Go collects harder near GOMEMLIMIT
+    # rather than let the kernel kill it at the cap.
+    mem_limit: 128m
+    environment:
+      GOMEMLIMIT: 112MiB
+      # No Multipath TCP on the published ports: Go 1.24+ listens with it by
+      # default, and on a kernel without the October 2026 fix an IPv4 MPTCP
+      # listener can be taken over remotely.
+      GODEBUG: multipathtcp=0
+      # The loopback-only health inbound, routed to Xray's own metrics: the
+      # probe never leaves the container, and needs nothing the list lets out.
+      XRAY_HEALTHCHECK_PROXY: http://127.0.0.1:10809
+      XRAY_HEALTHCHECK_URL: http://metrics.invalid/debug/vars
+    ports:
+      - "${DOTDASH_SYNC_PROXY_PARAM_LISTEN-}:${DOTDASH_SYNC_PROXY_PARAM_HTTP_PORT:-3128}:3128/tcp"
+      - "${DOTDASH_SYNC_PROXY_PARAM_LISTEN-}:${DOTDASH_SYNC_PROXY_PARAM_SOCKS_PORT:-1080}:1080/tcp"
+    volumes:
+      # Long form, so a missing file fails the start rather than becoming a
+      # directory morzer cannot render over.
+      - type: bind
+        source: /etc/dotdash-sync-proxy/routing.json
+        target: /etc/xray/config.json
+        read_only: true
+        bind: {create_host_path: false}
+    tmpfs:
+      # Where the image writes the config with the logins resolved; never disk.
+      - /run/xray:uid=65532,gid=65532,mode=0700,size=1m
+    secrets: [users]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/xray-entrypoint", "healthcheck"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 20s
+      start_interval: 1s
+
+  # One-shot behind a profile, started only by `morzer task run check`: a
+  # client on the project's network, as a machine is on the internet.
+  check:
+    <<: *hardened
+    image: ${DOTDASH_SYNC_PROXY_IMAGE_CURL:?set by morzer}
+    restart: "no"
+    profiles: [tasks]
+    # The image's entrypoint is curl; the task is a script.
+    entrypoint: ["sh"]
+    # The users secret is 65532's.
+    user: "65532:65532"
+    pids_limit: 64
+    environment:
+      # The profiles name the one proxy they publish.
+      PROXIES: http socks
+      DESTINATIONS: ${DOTDASH_SYNC_PROXY_PARAM_DESTINATIONS:?set by morzer}
+      PORTS: ${DOTDASH_SYNC_PROXY_PARAM_PORTS:-443}
+      ALLOW_FROM: ${DOTDASH_SYNC_PROXY_PARAM_ALLOW_FROM:-any}
+    secrets: [users]
+    volumes:
+      - ${DOTDASH_SYNC_PROXY_RELEASE_DIR:?set by morzer}/tasks:/task:ro
+
+secrets:
+  users: {file: "${DOTDASH_SYNC_PROXY_SECRETS_DIR:?set by morzer}/users"}

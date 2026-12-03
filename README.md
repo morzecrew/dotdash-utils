@@ -41,10 +41,11 @@ on the servers. Every app keeps these rules:
 | Bundle | What it does |
 | --- | --- |
 | [acme-dns](https://morzecrew.github.io/dotdash-utils/latest/utils/acme-dns/) | an acme-dns server, which answers the DNS-01 checks of the wildcard certificates dotdash servers and relays take |
+| [sync-proxy](https://morzecrew.github.io/dotdash-utils/latest/utils/sync-proxy/) | an HTTP and SOCKS5 proxy for morzer's targets, sync and backups, so the store sees one address rather than each machine's; a login per machine reaches the names you list on port 443, and nothing else |
 
 ## Installing one
 
-Every bundle needs morzer 0.17.1 or later, and a cover app needs dotdash or
+Every bundle needs morzer 0.17.1 or later, sync-proxy 0.18.0, and a cover app needs dotdash or
 dotdash-relay 0.16.0 or later in front of it, whose site creates the network
 the app joins. Each bundle's page has its own steps; they all start with:
 
@@ -76,6 +77,7 @@ cover-apps/<app>/bundle     a cover app's bundle
 utils/<bundle>/bundle       a utility's bundle
 .github/smoke.d             what the rig checks after installing each cover app
 .github/acme-dns-smoke.d    and acme-dns
+.github/sync-proxy-smoke.d  and sync-proxy
 pages/                      the docs site, each bundle's page among them
                             (`cd pages && uv run zensical serve`)
 ```

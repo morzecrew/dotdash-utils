@@ -9,7 +9,7 @@ on:
   workflow_call:
     inputs:
       bundle:
-        description: "The bundle: vaultwarden, uptime-kuma, beszel, registry, gotify or acme-dns"
+        description: "The bundle: vaultwarden, uptime-kuma, beszel, registry, gotify, acme-dns or sync-proxy"
         type: string
         required: true
       version:
