@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
 ### Added
 
-- **sync-proxy**: a new bundle, `ghcr.io/morzecrew/dotdash-utils/sync-proxy`: an HTTP (CONNECT) and SOCKS5 proxy for morzer's targets, sync and backups, so the store sees one address rather than each machine's. A login per machine, from the `users` secret, reaches the names `destinations` lists on port 443 and nothing else; a private address is refused even when a listed name resolves to it. `check` shows from inside what it refuses and that a listed name's TLS handshake goes through.
+- **sync-proxy**: a new bundle, an HTTP (CONNECT) and SOCKS5 proxy for morzer's sync and backup targets, so the store sees one address rather than each machine's. Each machine's login reaches only the names `destinations` lists, on port 443, never a private address; `check` shows what it refuses.
 
 ## [0.2.0] - 2026-12-03
 
@@ -45,7 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **acme-dns**: an acme-dns server for the DNS-01 checks of dotdash's wildcard certificates, taking new registrations only while `registration` is on. An install of `dotdash-acme-dns` moves here with its registrations, once it trusts this repository's key.
 
-[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/morzecrew/dotdash-utils/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/morzecrew/dotdash-utils/compare/v0.1.0...v0.1.1
