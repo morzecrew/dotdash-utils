@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bundle: [vaultwarden, uptime-kuma, beszel, registry, gotify, acme-dns]
+        bundle: [vaultwarden, uptime-kuma, beszel, registry, gotify, acme-dns, sync-proxy]
     permissions:
       contents: write
       packages: write

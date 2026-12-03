@@ -15,7 +15,7 @@ on:
       bundle:
         description: The bundle to build and publish, or all of them
         type: choice
-        options: [all, vaultwarden, uptime-kuma, beszel, registry, gotify, acme-dns]
+        options: [all, vaultwarden, uptime-kuma, beszel, registry, gotify, acme-dns, sync-proxy]
         default: all
 
 permissions: {}
@@ -40,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           covers="vaultwarden uptime-kuma beszel registry gotify"
-          all="${covers} acme-dns"
+          all="${covers} acme-dns sync-proxy"
           if [ -n "${WANT}" ]; then
             if [ "${WANT}" = all ]; then names=${all}; else names=${WANT}; fi
           elif files=$(git diff --name-only "${BEFORE}" "${GITHUB_SHA}" 2>/dev/null); then
@@ -50,6 +50,7 @@ jobs:
               .github/smoke.d/[0-9]*-*.sh) f=${f##*/[0-9]*-} && echo "${f%.sh}" ;;
               .github/smoke.d/*) echo "${covers}" ;;
               .github/acme-dns-smoke.d/*) echo acme-dns ;;
+              .github/sync-proxy-smoke.d/*) echo sync-proxy ;;
               esac
             done <<<"${files}")
           else

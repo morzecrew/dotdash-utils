@@ -26,7 +26,8 @@ concurrency:
 jobs:
   # The bundles the pull request touches: <group>/<bundle>/bundle/, a cover
   # app's own smoke hook (NN-<bundle>.sh), every cover app for the hooks they
-  # share, acme-dns for its own, and every bundle for the workflows.
+  # share, acme-dns and sync-proxy for their own, and every bundle for the
+  # workflows.
   changes:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -43,7 +44,7 @@ jobs:
         run: |
           set -euo pipefail
           covers="vaultwarden uptime-kuma beszel registry gotify"
-          all="${covers} acme-dns"
+          all="${covers} acme-dns sync-proxy"
           # The merge commit's first parent is the base branch.
           names=$(git diff --name-only HEAD^1 HEAD | while read -r f; do
             case ${f} in
@@ -51,6 +52,7 @@ jobs:
             .github/smoke.d/[0-9]*-*.sh) f=${f##*/[0-9]*-} && echo "${f%.sh}" ;;
             .github/smoke.d/*) echo "${covers}" ;;
             .github/acme-dns-smoke.d/*) echo acme-dns ;;
+            .github/sync-proxy-smoke.d/*) echo sync-proxy ;;
             .github/workflows/*) echo "${all}" ;;
             esac
           done)

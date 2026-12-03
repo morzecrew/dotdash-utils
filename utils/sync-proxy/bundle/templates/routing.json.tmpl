@@ -1,0 +1,108 @@
+{{- /*
+Xray's whole config, mounted read-only at /etc/xray/config.json. The image
+resolves {"$accounts": ...} from the users secret before `xray run -test`.
+
+Deny by default, twice over:
+
+  - routing, with IPOnDemand: an address in the private, loopback,
+    link-local, CGNAT, multicast or documentation ranges is refused, a name
+    included once it resolves to one; then a listed name on a listed port,
+    from allow_from, goes out; everything else is refused. The first outbound
+    is the refusal too, which Xray takes when no rule matches.
+  - the freedom outbound's finalRules, which check every address a name
+    resolves to before dialling and the address it connected to after, so a
+    name that answers differently the second time is still caught. Xray's own
+    default does this for a VLESS inbound, never for an http or socks one.
+
+Xray reads an IPv4-mapped IPv6 address, ::ffff:10.0.0.1, as the IPv4 one,
+so the IPv4 ranges cover those too (and it refuses ::ffff:0:0/96 in a list).
+
+No sniffing, so a client can't steer routing with what it sends. Errors only
+and no access log: no address, name or login reaches the log.
+
+Each value is checked here, so a typo is refused at render rather than
+widening or emptying the list; Xray's own check at start refuses a port or a
+CIDR out of range.
+*/ -}}
+{{- $nameChars := split "," "a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z,0,1,2,3,4,5,6,7,8,9,.,-,_" -}}
+{{- $domains := "" -}}
+{{- range $d := split "," (lower .Parameters.destinations) -}}
+{{- $wild := contains (printf "^%s" $d) "^*." -}}
+{{- $name := $d -}}
+{{- if $wild }}{{ $name = slice $d 2 }}{{ end -}}
+{{- $rest := $name -}}
+{{- range $nameChars }}{{ $rest = replace $rest . "" }}{{ end -}}
+{{- if or (not $name) $rest (ne (join (split "." $name) ".") $name) -}}
+{{- required (printf "destinations: %s is not a name such as s3.example.net, nor *. before one" $d) "" -}}
+{{- end -}}
+{{- $digits := $name -}}
+{{- range split "," "0,1,2,3,4,5,6,7,8,9,." }}{{ $digits = replace $digits . "" }}{{ end -}}
+{{- if not $digits -}}
+{{- required (printf "destinations: %s is an address, which no rule lets through: list the name a target reaches" $d) "" -}}
+{{- end -}}
+{{- if $domains }}{{ $domains = printf "%s, " $domains }}{{ end -}}
+{{- if $wild }}{{ $domains = printf "%s\"domain:%s\"" $domains $name }}{{ else }}{{ $domains = printf "%s\"full:%s\"" $domains $name }}{{ end -}}
+{{- end -}}
+{{- if not $domains }}{{ required "destinations lists no name: give the endpoints morzer's targets reach, such as s3.example.net" "" }}{{ end -}}
+
+{{- $portChars := split "," "0,1,2,3,4,5,6,7,8,9,-" -}}
+{{- range $p := split "," .Parameters.ports -}}
+{{- $rest := $p -}}
+{{- range $portChars }}{{ $rest = replace $rest . "" }}{{ end -}}
+{{- if or $rest (contains (printf "^%s$" $p) "^-") (contains (printf "^%s$" $p) "-$") -}}
+{{- required (printf "ports: %s is not a port or a range such as 443 or 8000-8099" $p) "" -}}
+{{- end -}}
+{{- end -}}
+{{- $ports := join (split "," .Parameters.ports) "," -}}
+{{- if not $ports }}{{ required "ports lists no port: 443 is HTTPS" "" }}{{ end -}}
+
+{{- $from := "" -}}
+{{- if ne .Parameters.allow_from "any" -}}
+{{- $cidrChars := split "," "0,1,2,3,4,5,6,7,8,9,a,b,c,d,e,f,.,:,/" -}}
+{{- range $c := split "," (lower .Parameters.allow_from) -}}
+{{- $rest := $c -}}
+{{- range $cidrChars }}{{ $rest = replace $rest . "" }}{{ end -}}
+{{- if $rest }}{{ required (printf "allow_from: %s is not an address or a CIDR such as 198.51.100.0/24" $c) "" }}{{ end -}}
+{{- if $from }}{{ $from = printf "%s, " $from }}{{ end -}}
+{{- $from = printf "%s\"%s\"" $from $c -}}
+{{- end -}}
+{{- if not $from }}{{ required "allow_from lists nothing: give addresses or CIDRs, or any" "" }}{{ end -}}
+{{- end -}}
+
+{{- $http := not (has "socks-only" .Profiles) -}}
+{{- $socks := not (has "http-only" .Profiles) -}}
+{{- $private := `"0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16", "172.16.0.0/12", "192.0.0.0/24", "192.0.2.0/24", "192.88.99.0/24", "192.168.0.0/16", "198.18.0.0/15", "198.51.100.0/24", "203.0.113.0/24", "224.0.0.0/4", "240.0.0.0/4", "::/96", "::1/128", "64:ff9b::/96", "64:ff9b:1::/48", "100::/64", "2001::/32", "2001:db8::/32", "2002::/16", "fc00::/7", "fe80::/10", "ff00::/8"` -}}
+{
+  "log": {"loglevel": "error", "access": "none", "dnsLog": false},
+  "metrics": {"tag": "metrics"},
+  "inbounds": [
+    {"tag": "health", "listen": "127.0.0.1", "port": 10809, "protocol": "http", "settings": {}, "sniffing": {"enabled": false}}
+{{- if $http }},
+    {"tag": "http", "listen": "0.0.0.0", "port": 3128, "protocol": "http",
+     "settings": {"accounts": {"$accounts": "/run/secrets/users"}, "allowTransparent": false},
+     "sniffing": {"enabled": false}}
+{{- end }}
+{{- if $socks }},
+    {"tag": "socks", "listen": "0.0.0.0", "port": 1080, "protocol": "socks",
+     "settings": {"auth": "password", "accounts": {"$accounts": "/run/secrets/users"}, "udp": false},
+     "sniffing": {"enabled": false}}
+{{- end }}
+  ],
+  "outbounds": [
+    {"tag": "refuse", "protocol": "blackhole", "settings": {"response": {"type": "http"}}},
+    {"tag": "direct", "protocol": "freedom", "settings": {"finalRules": [
+      {"action": "block", "ip": [{{ $private }}]},
+      {"action": "allow", "network": "tcp", "port": "{{ $ports }}"},
+      {"action": "block"}
+    ]}}
+  ],
+  "routing": {
+    "domainStrategy": "IPOnDemand",
+    "rules": [
+      {"inboundTag": ["health"], "outboundTag": "metrics"},
+      {"inboundTag": ["http", "socks"], "ip": [{{ $private }}], "outboundTag": "refuse"},
+      {"inboundTag": ["http", "socks"], {{ if $from }}"source": [{{ $from }}], {{ end }}"domain": [{{ $domains }}], "port": "{{ $ports }}", "network": "tcp", "outboundTag": "direct"},
+      {"inboundTag": ["http", "socks"], "outboundTag": "refuse"}
+    ]
+  }
+}

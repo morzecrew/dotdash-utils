@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **sync-proxy**: a new bundle, `ghcr.io/morzecrew/dotdash-utils/sync-proxy`: an HTTP (CONNECT) and SOCKS5 proxy for morzer's targets, sync and backups, so the store sees one address rather than each machine's. A login per machine, from the `users` secret, reaches the names `destinations` lists on port 443 and nothing else; a private address is refused even when a listed name resolves to it. `check` shows from inside what it refuses and that a listed name's TLS handshake goes through.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added

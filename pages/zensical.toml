@@ -20,6 +20,7 @@ nav = [
     ] },
     { "Utilities" = [
         "utils/acme-dns.md",
+        "utils/sync-proxy.md",
     ] },
     { "Releases" = [
         "reference/releases.md",

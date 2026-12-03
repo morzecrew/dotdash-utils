@@ -1,0 +1,118 @@
+# yaml-language-server: $schema=https://morzecrew.github.io/morzer/schemas/selfhost-v1alpha1-manifest.json
+api_version: selfhost/v1alpha1
+kind: application-release
+
+metadata:
+  name: dotdash-sync-proxy
+  # Stamped by `morzer release build --version X`, together with VERSION.
+  version: 0.0.0
+  description: An HTTP (CONNECT) and SOCKS5 proxy for morzer's targets, sync and backups, which lets a login through to the names you list on port 443 and nowhere else
+  vendor: morzecrew
+  release_notes: RELEASE.md
+
+providers:
+  runtime: {name: compose}
+  secrets: {name: sops-age}
+  health: {name: http}
+
+runtimes:
+  compose:
+    files:
+      - compose/compose.yaml
+    # Each replaces the published ports with its one, and the Xray template
+    # leaves the other inbound out. Without either, both are published.
+    profiles:
+      http-only: [compose/http-only.yaml]
+      socks-only: [compose/socks-only.yaml]
+    options:
+      project: dotdash-sync-proxy
+
+configuration:
+  # The routing both inbounds share, from destinations, ports and allow_from.
+  # It holds no secret: the logins reach Xray as the users secret.
+  - template: templates/routing.json.tmpl
+    target: /etc/dotdash-sync-proxy/routing.json
+    mode: "0644"
+
+secrets:
+  source: /etc/dotdash-sync-proxy/secrets.sops.yaml
+  render_to: /run/dotdash-sync-proxy/secrets
+  schema: secrets.schema.yaml
+
+compatibility:
+  # 0.18.0 checks requirements.ports by address and profile, and lets listen
+  # default to empty.
+  min_manager_version: "0.18.0"
+  # Nothing is kept but the secret and the parameters.
+  rollback_safe: true
+  database: none
+
+requirements:
+  architectures: [amd64, arm64]
+  tools:
+    docker: ">=28.0.0"
+    # The profiles' `ports: !override` needs 2.24.4 or later.
+    compose: ">=2.35.0"
+  memory: 128MiB
+  disk: 256MiB
+  ports:
+    - '{{ if not (has "socks-only" .Profiles) }}{{ .Parameters.listen }}:{{ .Parameters.http_port }}{{ end }}'
+    - '{{ if not (has "http-only" .Profiles) }}{{ .Parameters.listen }}:{{ .Parameters.socks_port }}{{ end }}'
+
+parameters:
+  destinations:
+    type: string
+    required: true
+    description: "The names a login may reach, comma-separated: a bucket's or a git host's endpoint, such as s3.example.net, or *.example.net for every name under it and example.net itself. Nothing else, an address included, is let through"
+    services: [proxy]
+  ports:
+    type: string
+    default: "443"
+    description: "The destination ports a login may reach, comma-separated, each a port or a range such as 8000-8099; 443 is HTTPS, which morzer's targets use"
+    services: [proxy]
+  allow_from:
+    type: string
+    default: any
+    description: "The client addresses let in, comma-separated IPv4 or IPv6 addresses and CIDRs such as 198.51.100.0/24, or any. A client outside them is refused even with a login"
+    services: [proxy]
+  http_port:
+    type: port
+    default: 3128
+    description: "Host port of the HTTP proxy (CONNECT), published at listen; the socks-only profile publishes none"
+    services: [proxy]
+  socks_port:
+    type: port
+    default: 1080
+    description: "Host port of the SOCKS5 proxy, published at listen; the http-only profile publishes none"
+    services: [proxy]
+  listen:
+    type: string
+    default: ""
+    description: "Host address both ports are published on: empty for every address, IPv4 and IPv6; 0.0.0.0 for every IPv4 address alone; or one of this machine's addresses"
+    services: [proxy]
+
+images:
+  # platform-images' Xray: distroless, uid 65532, built from the release
+  # tag's source, with the users secret resolved into its config
+  # ({"$accounts": ...}) before `xray run -test`.
+  xray: ghcr.io/morzecrew/xray:26.11.9@sha256:bb75da8fc2531c96aa02351273fb9821749063ed93b349f72efb9c83e55333cf
+  # The check task's client: curl, which speaks both proxies, reads the
+  # login from stdin rather than its command line, and has a shell.
+  curl: docker.io/curlimages/curl:8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+
+tasks:
+  check:
+    description: "From inside the project's network, through each published proxy: a request without a login, one off the list and one to a private address are refused, and a listed name's TLS handshake goes through"
+    service: check
+    command: ["/task/check.sh"]
+    timeout: 2m
+
+health:
+  checks:
+    # The container's own check: a request through a loopback-only inbound
+    # to Xray's own metrics, which never leaves the container.
+    - {name: proxy, type: command, command: ["hooks/healthy"], timeout: 30s, start_period: 60s}
+
+retention:
+  releases: 3
+  backups: 3
