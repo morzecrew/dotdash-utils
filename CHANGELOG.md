@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-03
+
 ### Changed
 
 - **sync-proxy**: `destinations` is a text parameter: one name per line, with `#` comments, set with `morzer config edit destinations`. A comma-separated value, as 0.3.0 took, still works.
@@ -55,7 +57,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **acme-dns**: an acme-dns server for the DNS-01 checks of dotdash's wildcard certificates, taking new registrations only while `registration` is on. An install of `dotdash-acme-dns` moves here with its registrations, once it trusts this repository's key.
 
-[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/morzecrew/dotdash-utils/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/morzecrew/dotdash-utils/compare/v0.1.1...v0.1.2
