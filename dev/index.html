@@ -265,6 +265,8 @@
       
         
       
+        
+      
     
     
     
@@ -668,6 +670,8 @@
       
         
       
+        
+      
     
     
     
@@ -727,6 +731,33 @@
     
   
   acme-dns
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./utils/sync-proxy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  sync-proxy
 
     
   </span>
@@ -954,10 +985,12 @@ dotdash or on a machine of its own:</p>
   behind a server's or relay's site, so whoever opens the domain finds a live
   app in use, the same as every other install of it on the internet.</li>
 <li><strong><a href="utils/acme-dns/">Utilities</a>:</strong> what dotdash's machines lean on, such as
-  an acme-dns server for their wildcard certificates.</li>
+  an acme-dns server for their wildcard certificates, and a proxy for
+  morzer's sync and backups.</li>
 </ul>
 <h2 id="what-every-machine-needs">What every machine needs<a class="headerlink" href="#what-every-machine-needs" title="Permanent link">&para;</a></h2>
-<p>Docker ≥ 28 with Compose ≥ 2.35, <code>sops</code>, <code>age</code>, and morzer ≥ 0.17.1, as on
+<p>Docker ≥ 28 with Compose ≥ 2.35, <code>sops</code>, <code>age</code>, and morzer ≥ 0.17.1 (0.18.0
+for sync-proxy), as on
 <a href="https://morzecrew.github.io/dotdash/latest/#what-every-machine-needs">every dotdash machine</a>.
 A cover app also needs dotdash or dotdash-relay 0.16.0 or later in front of
 it: its site creates the Docker network the app joins.</p>
