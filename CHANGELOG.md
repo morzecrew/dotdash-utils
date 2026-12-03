@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **sync-proxy**: `destinations` is a text parameter: one name per line, with `#` comments, set with `morzer config edit destinations`. A comma-separated value, as 0.3.0 took, still works.
 
+### Fixed
+
+- **sync-proxy**: backups, the one before an update included, are no longer refused with "the backup captured nothing": the bundle declares it keeps no data. Needs morzer 0.20.0 or later. Updating from 0.3.0 needs `--skip-backup --force` once, as 0.3.0's own backup is still refused.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added

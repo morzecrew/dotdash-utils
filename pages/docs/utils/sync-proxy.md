@@ -186,4 +186,6 @@ request through a loopback-only inbound to Xray's own metrics, which reaches
 nothing outside the container and needs no name on the list.
 
 It keeps nothing but its parameters and the `users` secret, both in morzer's
-state and its backups.
+state and its backups, so a backup holds no product data and `morzer restore`
+restores nothing: [recovering a lost machine](https://github.com/morzecrew/morzer/blob/main/pages/docs/operating/recovering-a-lost-machine.md)
+brings both back.

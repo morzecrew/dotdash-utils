@@ -39,10 +39,16 @@ secrets:
   render_to: /run/dotdash-sync-proxy/secrets
   schema: secrets.schema.yaml
 
+# Nothing to restore: the parameters and the users secret are in every
+# backup's config part anyway. Without this, a backup that captures no
+# product data is refused, the one before an update included.
+backup:
+  data: none
+
 compatibility:
-  # 0.18.0 checks requirements.ports by address and profile, and lets listen
-  # default to empty.
-  min_manager_version: "0.18.0"
+  # 0.20.0 takes backup.data none; 0.18.0 checks requirements.ports by
+  # address and profile, and lets listen default to empty.
+  min_manager_version: "0.20.0"
   # Nothing is kept but the secret and the parameters.
   rollback_safe: true
   database: none
