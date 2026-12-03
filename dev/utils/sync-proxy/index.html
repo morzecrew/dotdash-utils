@@ -1247,6 +1247,7 @@ own configuration.</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>morzer<span class="w"> </span>init<span class="w"> </span>--release<span class="w"> </span>oci://ghcr.io/morzecrew/dotdash-utils/sync-proxy:stable<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--recovery-recipient<span class="w"> </span>age1…<span class="w"> </span>--set<span class="w"> </span><span class="nv">destinations</span><span class="o">=</span>s3.example.net
 </code></pre></div>
+<p>More names later, one per line: <code>sudo morzer config edit destinations</code>.</p>
 </li>
 <li>
 <p><strong>Logins,</strong> one per machine, <a href="#logins">below</a>:</p>
@@ -1319,7 +1320,7 @@ Name a second proxy after the first to keep a way when this machine is down.</p>
 <tr>
 <td><code>destinations</code></td>
 <td>none, given at <code>init</code></td>
-<td>the names a login may reach, comma-separated: a bucket's or a git host's endpoint, such as <code>s3.example.net</code>, or <code>*.example.net</code> for every name under it and <code>example.net</code> itself, as a bucket reached by its own name (<code>bucket.s3.example.net</code>) needs. An address is refused here, as it is through the proxy</td>
+<td>the names a login may reach, one per line (<code>#</code> starts a comment, and commas separate too; <code>morzer config edit destinations</code>): a bucket's or a git host's endpoint, such as <code>s3.example.net</code>, or <code>*.example.net</code> for every name under it and <code>example.net</code> itself, as a bucket reached by its own name (<code>bucket.s3.example.net</code>) needs. An address is refused here, as it is through the proxy</td>
 </tr>
 <tr>
 <td><code>ports</code></td>
@@ -1423,7 +1424,9 @@ IPv4 address (<code>listen=0.0.0.0</code> or the machine's own) or connect over 
 request through a loopback-only inbound to Xray's own metrics, which reaches
 nothing outside the container and needs no name on the list.</p>
 <p>It keeps nothing but its parameters and the <code>users</code> secret, both in morzer's
-state and its backups.</p>
+state and its backups, so a backup holds no product data and <code>morzer restore</code>
+restores nothing: <a href="https://github.com/morzecrew/morzer/blob/main/pages/docs/operating/recovering-a-lost-machine.md">recovering a lost machine</a>
+brings both back.</p>
 
 
 

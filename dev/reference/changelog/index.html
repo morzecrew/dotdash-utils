@@ -883,6 +883,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Unreleased">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fixed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -954,7 +982,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#fixed" class="md-nav__link">
+  <a href="#fixed_1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Fixed
@@ -1091,6 +1119,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Unreleased">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fixed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1162,7 +1218,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#fixed" class="md-nav__link">
+  <a href="#fixed_1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Fixed
@@ -1317,6 +1373,14 @@
 <p>The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>,
 and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <h2 id="unreleased"><a href="https://github.com/morzecrew/dotdash-utils/compare/v0.3.0...HEAD">Unreleased</a><a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>sync-proxy</strong>: <code>destinations</code> is a text parameter: one name per line, with <code>#</code> comments, set with <code>morzer config edit destinations</code>. A comma-separated value, as 0.3.0 took, still works.</li>
+</ul>
+<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>sync-proxy</strong>: backups, the one before an update included, are no longer refused with "the backup captured nothing": the bundle declares it keeps no data. Needs morzer 0.20.0 or later. Updating from 0.3.0 needs <code>--skip-backup --force</code> once, as 0.3.0's own backup is still refused.</li>
+</ul>
 <h2 id="030-2026-12-03"><a href="https://github.com/morzecrew/dotdash-utils/compare/v0.2.0...v0.3.0">0.3.0</a> - 2026-12-03<a class="headerlink" href="#030-2026-12-03" title="Permanent link">&para;</a></h2>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
@@ -1328,7 +1392,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <li><strong>acme-dns</strong>: <code>register --hint</code> registers dotdash's sync hint, a name the manager changes after each publish and machines read before they fetch, and prints the JSON the manager takes, with no CNAME to add.</li>
 </ul>
 <h2 id="012-2026-12-01"><a href="https://github.com/morzecrew/dotdash-utils/compare/v0.1.1...v0.1.2">0.1.2</a> - 2026-12-01<a class="headerlink" href="#012-2026-12-01" title="Permanent link">&para;</a></h2>
-<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>acme-dns</strong>: it never renewed its own API certificate while it ran. Every renewal check failed with <code>has nil cache</code>, and only a restart renewed it, so the API, and every certificate taken through it, would have stopped once that certificate expired. It runs v2.0.2 with upstream's unreleased fix now.</li>
 </ul>
