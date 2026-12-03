@@ -4,6 +4,7 @@
   "labels": ["dependencies"],
   "semanticCommits": "enabled",
   "platformAutomerge": false,
+  "rebaseWhen": "conflicted",
   "prHourlyLimit": 2,
   "prConcurrentLimit": 5,
   "customManagers": [
@@ -27,6 +28,21 @@
     }
   ],
   "packageRules": [
+    {
+      "description": "Images pinned in the manifests, in one pull request a week: their images are rebuilt often, and each pull request runs the smoke installs.",
+      "matchManagers": ["custom.regex"],
+      "matchDatasources": ["docker"],
+      "groupName": "bundle images",
+      "schedule": ["* 0-5 * * 1"]
+    },
+    {
+      "description": "The workflows' actions but majors and bundle-ci, in one pull request a week.",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["!morzecrew/bundle-ci"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "github actions",
+      "schedule": ["* 0-5 * * 1"]
+    },
     {
       "description": "bundle-ci's reusable workflows move together.",
       "matchPackageNames": ["morzecrew/bundle-ci"],
