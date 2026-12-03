@@ -95,7 +95,7 @@ images:
   # platform-images' Xray: distroless, uid 65532, built from the release
   # tag's source, with the users secret resolved into its config
   # ({"$accounts": ...}) before `xray run -test`.
-  xray: ghcr.io/morzecrew/xray:26.11.9@sha256:bb75da8fc2531c96aa02351273fb9821749063ed93b349f72efb9c83e55333cf
+  xray: ghcr.io/morzecrew/xray:26.11.9@sha256:820f3cacff33e7dc799df70c282cd1f3379897338d36bb094c91add8816ea3b3
   # The check task's client: curl, which speaks both proxies, reads the
   # login from stdin rather than its command line, and has a shell.
   curl: docker.io/curlimages/curl:8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
