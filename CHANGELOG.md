@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-03
+
 ### Added
 
 - **acme-dns**: `register --hint` registers dotdash's sync hint, a name the manager changes after each publish and machines read before they fetch, and prints the JSON the manager takes, with no CNAME to add.
@@ -39,7 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **acme-dns**: an acme-dns server for the DNS-01 checks of dotdash's wildcard certificates, taking new registrations only while `registration` is on. An install of `dotdash-acme-dns` moves here with its registrations, once it trusts this repository's key.
 
-[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/morzecrew/dotdash-utils/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/morzecrew/dotdash-utils/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.0.0...v0.1.0
