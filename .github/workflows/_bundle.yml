@@ -60,7 +60,7 @@ jobs:
       packages: read
     uses: morzecrew/bundle-ci/.github/workflows/bundle.yml@26526964fefb8d0b1d5dc71ba46eb411b8e47e01 # v0.13.0
     with:
-      morzer-version: "0.19.1"
+      morzer-version: "0.21.0"
       ref: ${{ github.sha }}
       version: ${{ inputs.version }}
       channel: ${{ inputs.channel }}
@@ -101,6 +101,10 @@ jobs:
         "acme-dns": "--domain auth.rig.invalid --set address=127.0.0.1 --set nameserver=ns.rig.invalid --set api_tls=none",
         "sync-proxy": "--set destinations=example.com,localhost"
         }')[inputs.bundle] }}
+      # sync-proxy 0.3.0 declares no backup.data, so its own pre-update backup
+      # is refused and it can't be updated without --skip-backup: back on once
+      # a release that declares it is published.
+      smoke-update: ${{ inputs.bundle != 'sync-proxy' }}
       # smoke-update installs the published :main, or :stable for a release,
       # first, trusting its key.
       dev-pubkey: ${{ vars.MINISIGN_DEV_PUBKEY }}

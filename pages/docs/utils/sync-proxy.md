@@ -29,6 +29,8 @@ own configuration.
       --recovery-recipient age1… --set destinations=s3.example.net
     ```
 
+    More names later, one per line: `sudo morzer config edit destinations`.
+
 3. **Logins,** one per machine, [below](#logins):
 
     ```sh
@@ -100,7 +102,7 @@ Set one with `sudo morzer config set <name>=<value>`.
 
 | Name | Default | |
 | --- | --- | --- |
-| `destinations` | none, given at `init` | the names a login may reach, comma-separated: a bucket's or a git host's endpoint, such as `s3.example.net`, or `*.example.net` for every name under it and `example.net` itself, as a bucket reached by its own name (`bucket.s3.example.net`) needs. An address is refused here, as it is through the proxy |
+| `destinations` | none, given at `init` | the names a login may reach, one per line (`#` starts a comment, and commas separate too; `morzer config edit destinations`): a bucket's or a git host's endpoint, such as `s3.example.net`, or `*.example.net` for every name under it and `example.net` itself, as a bucket reached by its own name (`bucket.s3.example.net`) needs. An address is refused here, as it is through the proxy |
 | `ports` | `443` | the destination ports a login may reach, comma-separated, each a port or a range such as `8000-8099`. 443 is HTTPS, which S3 and git over HTTPS use |
 | `allow_from` | `any` | the client addresses let in, comma-separated addresses and CIDRs such as `198.51.100.0/24`, or `any`. A client outside them is refused even with a login |
 | `http_port` | `3128` | host port of the HTTP proxy, published on `listen` |
@@ -184,4 +186,6 @@ request through a loopback-only inbound to Xray's own metrics, which reaches
 nothing outside the container and needs no name on the list.
 
 It keeps nothing but its parameters and the `users` secret, both in morzer's
-state and its backups.
+state and its backups, so a backup holds no product data and `morzer restore`
+restores nothing: [recovering a lost machine](https://github.com/morzecrew/morzer/blob/main/pages/docs/operating/recovering-a-lost-machine.md)
+brings both back.

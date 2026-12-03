@@ -39,10 +39,16 @@ secrets:
   render_to: /run/dotdash-sync-proxy/secrets
   schema: secrets.schema.yaml
 
+# Nothing to restore: the parameters and the users secret are in every
+# backup's config part anyway. Without this, a backup that captures no
+# product data is refused, the one before an update included.
+backup:
+  data: none
+
 compatibility:
-  # 0.18.0 checks requirements.ports by address and profile, and lets listen
-  # default to empty.
-  min_manager_version: "0.18.0"
+  # 0.20.0 takes backup.data none; 0.18.0 checks requirements.ports by
+  # address and profile, and lets listen default to empty.
+  min_manager_version: "0.20.0"
   # Nothing is kept but the secret and the parameters.
   rollback_safe: true
   database: none
@@ -61,9 +67,9 @@ requirements:
 
 parameters:
   destinations:
-    type: string
+    type: text
     required: true
-    description: "The names a login may reach, comma-separated: a bucket's or a git host's endpoint, such as s3.example.net, or *.example.net for every name under it and example.net itself. Nothing else, an address included, is let through"
+    description: "The names a login may reach, one per line (# starts a comment; commas also separate): a bucket's or a git host's endpoint, such as s3.example.net, or *.example.net for every name under it and example.net itself. Nothing else, an address included, is let through. Edit it with morzer config edit destinations"
     services: [proxy]
   ports:
     type: string

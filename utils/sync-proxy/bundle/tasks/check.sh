@@ -83,7 +83,7 @@ for proxy in ${PROXIES}; do
 	done
 
 	tried=0
-	for dest in $(printf '%s' "${DESTINATIONS}" | tr 'A-Z,' 'a-z '); do
+	for dest in $(printf '%s\n' "${DESTINATIONS}" | sed 's/#.*//' | tr 'A-Z,' 'a-z '); do
 		case ${dest} in \*.*) continue ;; esac
 		tried=1
 		set -- $(probe "${url}" "${login}" "https://${dest}:${port}/")
