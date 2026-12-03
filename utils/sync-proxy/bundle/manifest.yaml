@@ -61,9 +61,9 @@ requirements:
 
 parameters:
   destinations:
-    type: string
+    type: text
     required: true
-    description: "The names a login may reach, comma-separated: a bucket's or a git host's endpoint, such as s3.example.net, or *.example.net for every name under it and example.net itself. Nothing else, an address included, is let through"
+    description: "The names a login may reach, one per line (# starts a comment; commas also separate): a bucket's or a git host's endpoint, such as s3.example.net, or *.example.net for every name under it and example.net itself. Nothing else, an address included, is let through. Edit it with morzer config edit destinations"
     services: [proxy]
   ports:
     type: string

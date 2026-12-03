@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **sync-proxy**: `destinations` is a text parameter: one name per line, with `#` comments, set with `morzer config edit destinations`. A comma-separated value, as 0.3.0 took, still works.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added
