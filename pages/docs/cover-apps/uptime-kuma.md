@@ -96,9 +96,9 @@ for it. Uptime Kuma trusts the `X-Forwarded-*` headers the site in front
 sends, so its log names each visitor; only the containers on the site's
 network reach it.
 
-It also runs on a relay with its own site (the `own-site` profile): there,
-set `network=dotdash-relay_edge` and use `--product dotdash-relay` for the
-relay's `cover`.
+It also runs on a relay, dotdash relay 0.29 or later (0.28 needed the
+`own-site` profile): there, set `network=dotdash-relay_edge` and use
+`--product dotdash-relay` for the relay's `cover`.
 
 ## Install
 

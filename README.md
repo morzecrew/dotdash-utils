@@ -45,9 +45,10 @@ on the servers. Every app keeps these rules:
 
 ## Installing one
 
-Every bundle needs morzer 0.17.1 or later, sync-proxy 0.18.0, and a cover app needs dotdash or
-dotdash-relay 0.16.0 or later in front of it, whose site creates the network
-the app joins. Each bundle's page has its own steps; they all start with:
+Every bundle needs morzer 0.17.1 or later, sync-proxy 0.18.0, and a cover app
+needs dotdash 0.16.0 or later in front of it, or dotdash-relay 0.29 or later
+(0.16.0 to 0.28 with `own-site`), whose site creates the network the app
+joins. Each bundle's page has its own steps; they all start with:
 
 ```sh
 sudo morzer init --release oci://ghcr.io/morzecrew/dotdash-utils/<bundle>:stable …

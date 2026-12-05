@@ -56,22 +56,22 @@ cache or notification is set.
 
 ## Pair it with a relay
 
-A relay has a site only with the `own-site` profile: a Caddy on the Docker
-network `dotdash-relay_edge`, which serves the relay's domain. registry joins
-that network as `registry`, so the relay's `cover` parameter points at
-`http://registry:5000`. Caddy then passes the app every request except
-subscriptions, XHTTP and your own files in `/srv/dotdash-relay`, which take
-precedence over the app: keep that directory empty, or a stranger finds
-files no registry has.
+Every relay has a site, on dotdash relay 0.29 or later (0.28 needed the
+`own-site` profile): a Caddy on the Docker network `dotdash-relay_edge`,
+which serves the relay's domain. registry joins that network as `registry`,
+so the relay's `cover` parameter points at `http://registry:5000`. Caddy
+then passes the app every request except subscriptions, XHTTP and your own
+files in `/srv/dotdash-relay`, which take precedence over the app: keep that
+directory empty, or a stranger finds files no registry has.
 
 It also runs on a server: there, set `network=dotdash_edge` and use
 `--product dotdash` for the server's `cover`.
 
 ## Install
 
-The relay goes first, with `own-site`, because it creates the network
-the app joins. The registry takes only bcrypt lines, which `htpasswd` from
-Apache's tools makes, here from the `httpd` image:
+The relay goes first, dotdash relay 0.29 or later, because it creates the
+network the app joins. The registry takes only bcrypt lines, which
+`htpasswd` from Apache's tools makes, here from the `httpd` image:
 
 ```sh
 sudo morzer init --release oci://ghcr.io/morzecrew/dotdash-utils/registry:stable \

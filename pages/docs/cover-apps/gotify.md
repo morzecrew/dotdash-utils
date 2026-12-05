@@ -45,13 +45,13 @@ neither is.
 
 ## Pair it with a relay
 
-A relay has a site only with the `own-site` profile: a Caddy on the Docker
-network `dotdash-relay_edge`, which serves the relay's domain. gotify joins
-that network as `gotify`, so the relay's `cover` parameter points at
-`http://gotify:8080`. Caddy then passes the app every request except
-subscriptions, XHTTP and your own files in `/srv/dotdash-relay`, which take
-precedence over the app: keep that directory empty, or a stranger finds
-files no Gotify has.
+Every relay has a site, on dotdash relay 0.29 or later (0.28 needed the
+`own-site` profile): a Caddy on the Docker network `dotdash-relay_edge`,
+which serves the relay's domain. gotify joins that network as `gotify`, so
+the relay's `cover` parameter points at `http://gotify:8080`. Caddy then
+passes the app every request except subscriptions, XHTTP and your own files
+in `/srv/dotdash-relay`, which take precedence over the app: keep that
+directory empty, or a stranger finds files no Gotify has.
 
 Its log names the visitor the site in front names in `X-Forwarded-For`,
 taken only from a private address, and only the containers on the site's
@@ -62,8 +62,8 @@ It also runs on a server: there, set `network=dotdash_edge` and use
 
 ## Install
 
-The relay goes first, with `own-site`, because it creates the network
-the app joins.
+The relay goes first, dotdash relay 0.29 or later, because it creates the
+network the app joins.
 
 ```sh
 sudo morzer init --release oci://ghcr.io/morzecrew/dotdash-utils/gotify:stable
