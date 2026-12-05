@@ -992,8 +992,9 @@ dotdash or on a machine of its own:</p>
 <p>Docker ≥ 28 with Compose ≥ 2.35, <code>sops</code>, <code>age</code>, and morzer ≥ 0.17.1 (0.18.0
 for sync-proxy), as on
 <a href="https://morzecrew.github.io/dotdash/latest/#what-every-machine-needs">every dotdash machine</a>.
-A cover app also needs dotdash or dotdash-relay 0.16.0 or later in front of
-it: its site creates the Docker network the app joins.</p>
+A cover app also needs dotdash 0.16.0 or later in front of it, or
+dotdash-relay 0.29 or later (0.16.0 to 0.28 with the <code>own-site</code> profile): its
+site creates the Docker network the app joins.</p>
 <p>Every bundle installs from <code>ghcr.io/morzecrew/dotdash-utils/&lt;bundle&gt;</code>:</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>morzer<span class="w"> </span>init<span class="w"> </span>--release<span class="w"> </span>oci://ghcr.io/morzecrew/dotdash-utils/&lt;bundle&gt;:stable<span class="w"> </span>…
 </code></pre></div>

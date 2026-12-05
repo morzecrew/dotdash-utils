@@ -1210,10 +1210,11 @@ YubiKey and similar second factors, and a signed-in browser's own calls,
 such as checking a password against Have I Been Pwned, which go from the
 visitor's browser, not the server.</p>
 <h2 id="pair-it-with-a-relay">Pair it with a relay<a class="headerlink" href="#pair-it-with-a-relay" title="Permanent link">&para;</a></h2>
-<p>A relay has a site only with the <code>own-site</code> profile: a Caddy on the Docker
-network <code>dotdash-relay_edge</code>, which serves the relay's domain. vaultwarden
-joins that network as <code>vaultwarden</code>, so the relay's <code>cover</code> parameter points
-at <code>http://vaultwarden:8080</code>. Caddy then passes the app every request except
+<p>Every relay has a site, on dotdash relay 0.29 or later (0.28 needed the
+<code>own-site</code> profile): a Caddy on the Docker network <code>dotdash-relay_edge</code>,
+which serves the relay's domain. vaultwarden joins that network as
+<code>vaultwarden</code>, so the relay's <code>cover</code> parameter points at
+<code>http://vaultwarden:8080</code>. Caddy then passes the app every request except
 subscriptions, XHTTP and your own files in <code>/srv/dotdash-relay</code>, which take
 precedence over the app: keep that directory empty, or a stranger finds
 files no Vaultwarden has.</p>
@@ -1233,8 +1234,8 @@ count as one address.</p>
 <p>It also runs on a server: there, set <code>network=dotdash_edge</code> and use
 <code>--product dotdash</code> for the server's <code>cover</code>.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<p>The relay goes first, with <code>own-site</code>, because it creates the network
-the app joins.</p>
+<p>The relay goes first, dotdash relay 0.29 or later, because it creates the
+network the app joins.</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>morzer<span class="w"> </span>init<span class="w"> </span>--release<span class="w"> </span>oci://ghcr.io/morzecrew/dotdash-utils/vaultwarden:stable<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--set<span class="w"> </span><span class="nv">domain</span><span class="o">=</span>vault.example.com
 sudo<span class="w"> </span>morzer<span class="w"> </span>--product<span class="w"> </span>vaultwarden<span class="w"> </span>apply

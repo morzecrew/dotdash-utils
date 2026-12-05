@@ -1214,21 +1214,21 @@ database exists.</p>
 calls out only for OIDC sign-in and Let's Encrypt, both off unless set, and
 neither is.</p>
 <h2 id="pair-it-with-a-relay">Pair it with a relay<a class="headerlink" href="#pair-it-with-a-relay" title="Permanent link">&para;</a></h2>
-<p>A relay has a site only with the <code>own-site</code> profile: a Caddy on the Docker
-network <code>dotdash-relay_edge</code>, which serves the relay's domain. gotify joins
-that network as <code>gotify</code>, so the relay's <code>cover</code> parameter points at
-<code>http://gotify:8080</code>. Caddy then passes the app every request except
-subscriptions, XHTTP and your own files in <code>/srv/dotdash-relay</code>, which take
-precedence over the app: keep that directory empty, or a stranger finds
-files no Gotify has.</p>
+<p>Every relay has a site, on dotdash relay 0.29 or later (0.28 needed the
+<code>own-site</code> profile): a Caddy on the Docker network <code>dotdash-relay_edge</code>,
+which serves the relay's domain. gotify joins that network as <code>gotify</code>, so
+the relay's <code>cover</code> parameter points at <code>http://gotify:8080</code>. Caddy then
+passes the app every request except subscriptions, XHTTP and your own files
+in <code>/srv/dotdash-relay</code>, which take precedence over the app: keep that
+directory empty, or a stranger finds files no Gotify has.</p>
 <p>Its log names the visitor the site in front names in <code>X-Forwarded-For</code>,
 taken only from a private address, and only the containers on the site's
 network reach it.</p>
 <p>It also runs on a server: there, set <code>network=dotdash_edge</code> and use
 <code>--product dotdash</code> for the server's <code>cover</code>.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<p>The relay goes first, with <code>own-site</code>, because it creates the network
-the app joins.</p>
+<p>The relay goes first, dotdash relay 0.29 or later, because it creates the
+network the app joins.</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>morzer<span class="w"> </span>init<span class="w"> </span>--release<span class="w"> </span>oci://ghcr.io/morzecrew/dotdash-utils/gotify:stable
 sudo<span class="w"> </span>morzer<span class="w"> </span>--product<span class="w"> </span>gotify<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>admin_password<span class="w">        </span><span class="c1"># the account's password</span>
 sudo<span class="w"> </span>morzer<span class="w"> </span>--product<span class="w"> </span>gotify<span class="w"> </span>apply

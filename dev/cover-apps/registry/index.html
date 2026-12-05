@@ -1223,19 +1223,19 @@ server listens on the container's loopback alone, and the log is at info.</p>
 traces are off in its image (<code>OTEL_TRACES_EXPORTER=none</code>), and no proxy
 cache or notification is set.</p>
 <h2 id="pair-it-with-a-relay">Pair it with a relay<a class="headerlink" href="#pair-it-with-a-relay" title="Permanent link">&para;</a></h2>
-<p>A relay has a site only with the <code>own-site</code> profile: a Caddy on the Docker
-network <code>dotdash-relay_edge</code>, which serves the relay's domain. registry joins
-that network as <code>registry</code>, so the relay's <code>cover</code> parameter points at
-<code>http://registry:5000</code>. Caddy then passes the app every request except
-subscriptions, XHTTP and your own files in <code>/srv/dotdash-relay</code>, which take
-precedence over the app: keep that directory empty, or a stranger finds
-files no registry has.</p>
+<p>Every relay has a site, on dotdash relay 0.29 or later (0.28 needed the
+<code>own-site</code> profile): a Caddy on the Docker network <code>dotdash-relay_edge</code>,
+which serves the relay's domain. registry joins that network as <code>registry</code>,
+so the relay's <code>cover</code> parameter points at <code>http://registry:5000</code>. Caddy
+then passes the app every request except subscriptions, XHTTP and your own
+files in <code>/srv/dotdash-relay</code>, which take precedence over the app: keep that
+directory empty, or a stranger finds files no registry has.</p>
 <p>It also runs on a server: there, set <code>network=dotdash_edge</code> and use
 <code>--product dotdash</code> for the server's <code>cover</code>.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<p>The relay goes first, with <code>own-site</code>, because it creates the network
-the app joins. The registry takes only bcrypt lines, which <code>htpasswd</code> from
-Apache's tools makes, here from the <code>httpd</code> image:</p>
+<p>The relay goes first, dotdash relay 0.29 or later, because it creates the
+network the app joins. The registry takes only bcrypt lines, which
+<code>htpasswd</code> from Apache's tools makes, here from the <code>httpd</code> image:</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>morzer<span class="w"> </span>init<span class="w"> </span>--release<span class="w"> </span>oci://ghcr.io/morzecrew/dotdash-utils/registry:stable<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--set<span class="w"> </span><span class="nv">image</span><span class="o">=</span>team/api:1.4.2
 <span class="nv">pw</span><span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-base64<span class="w"> </span><span class="m">24</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$pw</span><span class="s2">"</span><span class="w">                      </span><span class="c1"># keep it to sign in</span>
