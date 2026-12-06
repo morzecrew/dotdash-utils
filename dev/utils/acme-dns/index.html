@@ -753,6 +753,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#secrets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Secrets
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#registering-a-parent" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -764,10 +775,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#registering-through-the-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Registering through the API
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-sync-hint-for-dotdashs-manager" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         A sync hint for dotdash's manager
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#following-dotdashs-manager" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Following dotdash's manager
       </span>
     </span>
   </a>
@@ -1044,6 +1077,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#secrets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Secrets
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#registering-a-parent" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1055,10 +1099,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#registering-through-the-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Registering through the API
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-sync-hint-for-dotdashs-manager" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         A sync hint for dotdash's manager
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#following-dotdashs-manager" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Following dotdash's manager
       </span>
     </span>
   </a>
@@ -1196,7 +1262,9 @@ with the one fix no release carries yet, so it renews its own API certificate
 while it runs (acme-dns/acme-dns#410). It answers the DNS-01 checks of the
 wildcard certificates dotdash servers and relays take under
 <code>cert_issuer=acme-dns</code>: setting a server or relay on it is in dotdash's
-<a href="https://morzecrew.github.io/dotdash/latest/server/certificates/#an-acme-dns-server">Certificates</a>.</p>
+<a href="https://morzecrew.github.io/dotdash/latest/server/certificates/#an-acme-dns-server">Certificates</a>.
+Caddy stands in front of its API on port 443: it holds the API's
+certificate and decides who may register.</p>
 <p>Run your own: whoever runs an acme-dns server can answer your domains'
 checks, and the public one is meant only for testing.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
@@ -1226,9 +1294,10 @@ sudo<span class="w"> </span>morzer<span class="w"> </span>apply
 </code></pre></div>
 <p><code>address</code> must be on the machine's own interface (<code>ip -4 addr</code>): ports 53
 and 443 are published on it alone, apart from a local resolver on
-<code>127.0.0.53</code>. <code>apply</code> waits for the API's certificate, which acme-dns takes
-for <code>auth.example.org</code> through its own DNS, so it succeeds only once the
-NS record above resolves.</p>
+<code>127.0.0.53</code>. <code>apply</code> waits for the API's certificate, which Caddy takes
+for <code>auth.example.org</code> from Let's Encrypt over TLS-ALPN-01, on port 443
+itself, so it succeeds only once the NS record above resolves and 443 is
+reachable from the internet. Port 80 is never used.</p>
 </li>
 <li>
 <p><strong>Register</strong> each parent, <a href="#registering-a-parent">below</a>.</p>
@@ -1261,12 +1330,27 @@ even this first release, add <code>--signing-key</code> with the release key
 <tr>
 <td><code>api_tls</code></td>
 <td><code>letsencrypt</code></td>
-<td><code>letsencrypt</code>: the API on 443 under a certificate acme-dns takes for the zone's name through its own DNS; <code>none</code>: plain HTTP on 443, for a test machine only</td>
+<td><code>letsencrypt</code>: the API on 443 under a certificate Caddy takes for the zone's name from Let's Encrypt over TLS-ALPN-01, on 443 itself; <code>none</code>: plain HTTP on 443, for a test machine only</td>
 </tr>
 <tr>
 <td><code>registration</code></td>
 <td><code>false</code></td>
-<td><code>true</code>: the API takes new registrations. Turn it on only while you run <code>register</code>, then off again. Registrations already made keep working either way</td>
+<td><code>true</code>: the API takes new registrations from anyone. Turn it on only while you run <code>register</code>, then off again. Off, a request bearing the <a href="#registering-through-the-api"><code>register_token</code></a> secret still registers. Registrations already made keep working either way</td>
+</tr>
+</tbody>
+</table>
+<h2 id="secrets">Secrets<a class="headerlink" href="#secrets" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>register_token</code></td>
+<td>optional: lets a request to <code>/register</code> through while <code>registration</code> is off, sent as <code>Authorization: Bearer &lt;token&gt;</code>. dotdash's manager sets it when it follows this machine; set by hand, a random string of at least 32 characters. Unset, only <code>registration=true</code> opens <code>/register</code></td>
 </tr>
 </tbody>
 </table>
@@ -1284,6 +1368,24 @@ With <code>registration=false</code> it says to turn registration on, and does n
 Registration is off by default, as anyone who reaches port 443 could
 otherwise register, each time costing a password hash and a row on a small
 machine.</p>
+<h2 id="registering-through-the-api">Registering through the API<a class="headerlink" href="#registering-through-the-api" title="Permanent link">&para;</a></h2>
+<p>Caddy answers every request on port 443. It passes <code>/update</code> and <code>/health</code>
+to acme-dns for anyone, as acme-dns checks each registration's own key
+there. <code>/register</code>, and any other path, it passes only while
+<code>registration=true</code>, or to a request that carries
+<code>Authorization: Bearer &lt;register_token&gt;</code>; anything else gets a <code>403</code>. An
+unset <code>register_token</code> matches no request, not even a bare <code>Bearer</code>.</p>
+<p>dotdash's manager sets <code>register_token</code> itself when it follows this machine,
+<a href="#following-dotdashs-manager">below</a>, and registers each parent through the
+API with it. To register that way without a manager:</p>
+<div class="highlight"><pre><span></span><code>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>morzer<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>register_token
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer &lt;the token&gt;"</span><span class="w"> </span>https://auth.example.org/register
+</code></pre></div>
+<p>The <code>register</code> task above still works by hand, with <code>registration=true</code>,
+token or not.</p>
+<p>Caddy sets <code>X-Forwarded-For</code> to the address each request comes from,
+replacing any a client sends, and acme-dns checks a registration's
+<code>allowfrom</code> against it.</p>
 <h2 id="a-sync-hint-for-dotdashs-manager">A sync hint for dotdash's manager<a class="headerlink" href="#a-sync-hint-for-dotdashs-manager" title="Permanent link">&para;</a></h2>
 <p>The same install can hold the
 <a href="https://morzecrew.github.io/dotdash/latest/manager/#sync-hint">sync hint</a>:
@@ -1297,6 +1399,15 @@ sudo<span class="w"> </span>morzer<span class="w"> </span>config<span class="w">
 </code></pre></div>
 <p>Paste the line it prints into the manager. Machines read the name itself,
 so nothing goes into any zone at your DNS host.</p>
+<h2 id="following-dotdashs-manager">Following dotdash's manager<a class="headerlink" href="#following-dotdashs-manager" title="Permanent link">&para;</a></h2>
+<p>The machine can follow
+<a href="https://morzecrew.github.io/dotdash/latest/manager/">dotdash's manager</a> like
+any other: the manager may set <code>register_token</code> here, and nothing else, and
+the machine tells it, after every change, what the <code>facts</code> task prints:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"zone"</span><span class="p">:</span><span class="w"> </span><span class="s2">"auth.example.org"</span><span class="p">,</span><span class="w"> </span><span class="nt">"nameserver"</span><span class="p">:</span><span class="w"> </span><span class="s2">"acme-ns.example.org"</span><span class="p">,</span><span class="w"> </span><span class="nt">"address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"203.0.113.7"</span><span class="p">,</span><span class="w"> </span><span class="nt">"api_tls"</span><span class="p">:</span><span class="w"> </span><span class="s2">"letsencrypt"</span><span class="p">,</span><span class="w"> </span><span class="nt">"token"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
+</code></pre></div>
+<p><code>token</code> says whether <code>register_token</code> is set. The token itself is never
+printed.</p>
 <h2 id="one-install-for-servers-another-for-relays">One install for servers, another for relays<a class="headerlink" href="#one-install-for-servers-another-for-relays" title="Permanent link">&para;</a></h2>
 <p>Each parent's <code>_acme-challenge</code> <code>CNAME</code> is public and names the zone it
 points into. With the servers' and the relays' parents in one zone, anyone
@@ -1321,15 +1432,19 @@ install, with its own zone under its own domain, on its own machine.</p>
 <td><code>register --output -- --hint</code></td>
 <td>registers dotdash's sync hint, with <code>registration=true</code>: prints the JSON the manager takes, the name machines read included</td>
 </tr>
+<tr>
+<td><code>facts --output</code></td>
+<td>prints the zone, <code>nameserver</code>, <code>address</code> and <code>api_tls</code> as JSON, and whether <code>register_token</code> is set, never the token: what the machine tells a manager it follows</td>
+</tr>
 </tbody>
 </table>
 <h2 id="health">Health<a class="headerlink" href="#health" title="Permanent link">&para;</a></h2>
-<p><code>doctor</code> and each <code>apply</code> pass while the zone answers over DNS and the API
-over HTTPS under its certificate. Before the first certificate, <code>apply</code>
-waits for the <code>NS</code> record to delegate the zone here.</p>
-<p>Its registrations are in its data volume, which morzer's backups hold. Lose
-them and every parent registers again, with a new <code>CNAME</code> and a new secret
-on each machine.</p>
+<p><code>doctor</code> and each <code>apply</code> pass while the zone answers over DNS, and the API
+over HTTPS through Caddy under its certificate. Before the first
+certificate, <code>apply</code> waits for the <code>NS</code> record to delegate the zone here.</p>
+<p>Its registrations are in its data volume, and Caddy's certificate in its
+own; morzer's backups hold both. Lose the registrations and every parent
+registers again, with a new <code>CNAME</code> and a new secret on each machine.</p>
 <h2 id="moving-from-dotdashs-acme-dns">Moving from dotdash's acme-dns<a class="headerlink" href="#moving-from-dotdashs-acme-dns" title="Permanent link">&para;</a></h2>
 <p>This is the bundle dotdash released as <code>ghcr.io/morzecrew/dotdash-acme-dns</code>,
 moved here under the same product name, so an install keeps its
