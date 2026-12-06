@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **acme-dns**: dotdash's manager can follow an acme-dns machine and register parents itself. A request to `/register` that bears the new `register_token` secret goes through while `registration` is off, and the `facts` task tells the manager the zone and whether the token is set.
+
+### Changed
+
+- **acme-dns**: Caddy serves the API on port 443 and takes its certificate from Let's Encrypt over TLS-ALPN-01, on 443 itself, which must stay reachable from the internet. acme-dns's own API is no longer published. Registrations and `registration=true` work as before.
+
 ## [0.3.1] - 2026-12-03
 
 ### Changed
