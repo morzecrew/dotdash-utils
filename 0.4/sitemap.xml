@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+      <url>
+        <loc>https://morzecrew.github.io/dotdash-utils/0.4/</loc>
+      </url>
+      <url>
+        <loc>https://morzecrew.github.io/dotdash-utils/0.4/cover-apps/</loc>
+      </url>
+      <url>
+        <loc>https://morzecrew.github.io/dotdash-utils/0.4/cover-apps/beszel/</loc>
+      </url>
+      <url>
+        <loc>https://morzecrew.github.io/dotdash-utils/0.4/cover-apps/gotify/</loc>
+      </url>
+      <url>
+        <loc>https://morzecrew.github.io/dotdash-utils/0.4/cover-apps/registry/</loc>
+      </url>
+      <url>
+        <loc>https://morzecrew.github.io/dotdash-utils/0.4/cover-apps/uptime-kuma/</loc>
+      </url>
+      <url>
+        <loc>https://morzecrew.github.io/dotdash-utils/0.4/cover-apps/vaultwarden/</loc>
+      </url>
+      <url>
+        <loc>https://morzecrew.github.io/dotdash-utils/0.4/reference/changelog/</loc>
+      </url>
+      <url>
+        <loc>https://morzecrew.github.io/dotdash-utils/0.4/reference/releases/</loc>
+      </url>
+      <url>
+        <loc>https://morzecrew.github.io/dotdash-utils/0.4/utils/acme-dns/</loc>
+      </url>
+      <url>
+        <loc>https://morzecrew.github.io/dotdash-utils/0.4/utils/sync-proxy/</loc>
+      </url>
+</urlset>
