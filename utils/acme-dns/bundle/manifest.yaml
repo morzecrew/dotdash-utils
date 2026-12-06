@@ -6,12 +6,13 @@ metadata:
   name: dotdash-acme-dns
   # Stamped by `morzer release build --version X`, together with VERSION.
   version: 0.0.0
-  description: An acme-dns server, which answers the DNS-01 checks of the wildcard certificates dotdash servers and relays take under cert_issuer=acme-dns
+  description: An acme-dns server, which answers the DNS-01 checks of the wildcard certificates dotdash servers and relays take under cert_issuer=acme-dns, with Caddy in front of its API
   vendor: morzecrew
   release_notes: RELEASE.md
 
 providers:
   runtime: {name: compose}
+  secrets: {name: sops-age}
   health: {name: http}
 
 runtimes:
@@ -25,9 +26,20 @@ configuration:
   - template: templates/config.cfg.tmpl
     target: /etc/dotdash-acme-dns/config.cfg
     mode: "0644"
+  # Caddy's: the API's certificate and the gate on /register. It holds the
+  # register_token secret's path, never its value.
+  - template: templates/Caddyfile.tmpl
+    target: /etc/dotdash-acme-dns/Caddyfile
+    mode: "0644"
+
+secrets:
+  source: /etc/dotdash-acme-dns/secrets.sops.yaml
+  render_to: /run/dotdash-acme-dns/secrets
+  schema: secrets.schema.yaml
 
 compatibility:
-  # 0.17.1 backs up a release with no secrets, which update needs.
+  # 0.17.1 backs up a release whose secrets were never set, which update
+  # needs; 0.16.0 takes managed and published.
   min_manager_version: "0.17.1"
   rollback_safe: true
   # acme-dns keeps its registrations in SQLite in the data volume and
@@ -39,7 +51,7 @@ requirements:
   tools:
     docker: ">=28.0.0"
     compose: ">=2.35.0"
-  memory: 64MiB
+  memory: 128MiB
   disk: 256MiB
 
 # Install with --domain, the zone acme-dns answers for, such as
@@ -50,7 +62,7 @@ parameters:
     type: string
     required: true
     description: "This machine's public IPv4 address: the zone answers it for its own name, and ports 53 and 443 are published on it alone, apart from a local resolver's 127.0.0.53:53"
-    services: [acme-dns]
+    services: [acme-dns, caddy]
   nameserver:
     type: string
     required: true
@@ -60,21 +72,25 @@ parameters:
     type: enum
     values: [letsencrypt, none]
     default: letsencrypt
-    description: "letsencrypt: the API on 443 under a certificate acme-dns takes for the zone's name through its own DNS; none: plain HTTP on 443, for a test machine only"
-    services: [acme-dns]
-  # Off, /register is gone: anyone who reaches 443 could otherwise register,
+    description: "letsencrypt: the API on 443 under a certificate Caddy takes for the zone's name from Let's Encrypt over TLS-ALPN-01, on 443 itself; none: plain HTTP on 443, for a test machine only"
+    services: [caddy]
+  # Off, /register answers 403 to all but a request bearing the
+  # register_token secret: anyone who reaches 443 could otherwise register,
   # each time a bcrypt hash and a row on a small machine.
   registration:
     type: bool
     default: false
-    description: "Whether the API takes new registrations: true only while you run the register task, then false again; registrations already made keep working either way"
-    services: [acme-dns]
+    description: "Whether the API takes new registrations from anyone: true only while you run the register task, then false again. Off, a request bearing the register_token secret still registers; registrations already made keep working either way"
+    services: [caddy]
 
 images:
   # Upstream's v2.0.2 never renews its API certificate while it runs, and its
   # image builds the default branch rather than the tag: platform-images
   # builds the tag's source with the fix (acme-dns/acme-dns#410), a drop-in.
   acme-dns: ghcr.io/morzecrew/acme-dns:2.0.2@sha256:780fa8478aabb9fe8dcf6fae8c964ae06c958ed5f7ee7520af9f8ac7006c4733
+  # Upstream's Caddy with the acme-dns DNS module, as dotdash pins it: the
+  # module goes unused here, and one image serves both.
+  caddy: ghcr.io/morzecrew/caddy-acmedns:2.11.9@sha256:670f29427981d9d597c0958a2d43e3e5cde5948b8f8c225bc5ffa7ec1eb6ac07
 
 tasks:
   register:
@@ -83,12 +99,28 @@ tasks:
     command: ["/task/register.sh"]
     args: true
     timeout: 1m
+  facts:
+    description: "Print as JSON, for the manager this machine follows: the zone, nameserver, address and api_tls, and whether register_token is set, never the token"
+    service: register
+    command: ["/task/facts.sh"]
+    timeout: 1m
+
+# What dotdash's manager may set here when this machine follows it (morzer
+# 0.16): the token it registers parents with.
+managed:
+  parameters: []
+  secrets: [register_token]
+
+# What this machine tells the manager it follows, after every change, when
+# sync.recipient is set: the facts task's JSON.
+published:
+  task: facts
 
 health:
   checks:
-    # The container's own check: the zone answers over DNS, and the API over
-    # HTTPS under its certificate, which the first start takes through
-    # acme-dns's own DNS once the NS record delegates the zone here.
+    # The containers' own checks: the zone answers over DNS, and the API
+    # through Caddy under its certificate, which Caddy's first start takes
+    # over TLS-ALPN-01 once the NS record delegates the zone here.
     - {name: acme-dns, type: command, command: ["hooks/healthy"], timeout: 30s, start_period: 5m}
 
 retention:

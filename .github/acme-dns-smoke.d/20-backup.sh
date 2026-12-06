@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # What every update starts with: a backup of the registrations, encrypted for
 # the installation's recipients. The rig runs init with
-# --no-recovery-recipient and the release declares no secrets, so this passes
-# only while morzer (0.17.1) encrypts such a backup for the machine's own key.
+# --no-recovery-recipient, so the recipient is the machine's own key: here
+# the secret state's, once 15-token.sh has set a secret; at the update
+# smoke's pre-update backup, before any, the key morzer (0.17.1) falls back
+# to.
 # shellcheck source=/dev/null
 . /rig/smoke-lib.sh
 set -euo pipefail

@@ -2,13 +2,15 @@
 # What a server's Caddy relies on: the register task gives a registration and
 # its CNAME, the API takes a DNS-01 token under it, and the zone answers that
 # token over the published port 53, as a CA's resolver would ask it.
-# Registration is off by default: the task says how to open it and the API
+# Registration is off by default: the task says how to open it and Caddy
 # refuses /register; once it is closed again, the registration still works.
+# The zone's name is Caddy's alias on the project's network, so every request
+# here goes through Caddy, as one from the internet does.
 # shellcheck source=/dev/null
 . /rig/smoke-lib.sh
 set -euo pipefail
 
-registers() { sudo docker exec "$(service_container acme-dns)" wget -q -O /dev/null --post-data= http://auth.rig.invalid:443/register 2>/dev/null; }
+registers() { [ "$(curl -q --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 10 --data '' http://127.0.0.1:443/register)" = 201 ]; }
 out=$(sudo morzer task run register --output -- s.rig.invalid. 2>&1) && die "register ran with registration off"
 grep -qF 'config set registration=true' <<<"${out}" || die "register with registration off did not say to open it: ${out}"
 ! registers || die "the API took a registration with registration off"

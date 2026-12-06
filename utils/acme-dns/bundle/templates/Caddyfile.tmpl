@@ -1,0 +1,57 @@
+{{- /* Caddy in front of acme-dns's API, on 443: it holds the API's
+certificate and decides who may register. acme-dns answers on plain HTTP,
+on the project's network alone, and reads the client's address from the
+X-Forwarded-For Caddy sets. Only Caddy's {file.*} reads the register_token
+secret, on each request: this file holds its path, never its value. */ -}}
+{{- $zone := required "install with --domain, the zone, such as auth.example.org" .Installation.Domain -}}
+{
+	admin off
+	# Never a request in a log line: /update's headers carry a
+	# registration's key. No access log either.
+	log default {
+		output stderr
+		format filter {
+			wrap json
+			fields {
+				request delete
+			}
+		}
+	}
+	servers {
+		protocols h1 h2
+	}
+{{- if eq .Parameters.api_tls "none" }}
+	# api_tls=none: plain HTTP on 443, which Caddy serves only with its
+	# HTTPS port moved off 443. Nothing listens on that one.
+	auto_https off
+	https_port 8443
+{{- else }}
+	# The zone's name's certificate from Let's Encrypt, over TLS-ALPN-01 on
+	# 443: port 80 is not published, so no HTTP challenge and no redirect.
+	# No email.
+	auto_https disable_redirects
+	cert_issuer acme {
+		disable_http_challenge
+	}
+{{- end }}
+}
+
+{{ if eq .Parameters.api_tls "none" }}http://:443{{ else }}{{ $zone }}{{ end }} {
+{{- if ne .Parameters.registration "true" }}
+	# registration=false: /update and /health for anyone, as acme-dns checks
+	# each registration's own key there; anything else, /register among
+	# them, only with Authorization: Bearer <register_token>. An unset token
+	# is an empty file, which nothing matches. ph() is the expression's
+	# placeholder function: a {file.*} shorthand cannot hold a path's "/".
+	# {file.*} drops one trailing newline, trim() any other blank.
+	@closed {
+		not path /update /health
+		not expression `ph(req, "file./run/secrets/register_token").trim() != "" && {http.request.header.Authorization} == "Bearer " + ph(req, "file./run/secrets/register_token").trim()`
+	}
+	respond @closed "registration is closed" 403
+{{- end }}
+	# With no trusted_proxies, Caddy sets X-Forwarded-For to the client's
+	# address and drops any the request brings: a registration's allowfrom
+	# is checked against it.
+	reverse_proxy acme-dns:8080
+}
