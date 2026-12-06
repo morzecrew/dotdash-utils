@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-06
+
 ### Added
 
 - **acme-dns**: dotdash's manager can follow an acme-dns machine and register parents itself. A request to `/register` that bears the new `register_token` secret goes through while `registration` is off, and the `facts` task tells the manager the zone and whether the token is set.
@@ -65,7 +67,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **acme-dns**: an acme-dns server for the DNS-01 checks of dotdash's wildcard certificates, taking new registrations only while `registration` is on. An install of `dotdash-acme-dns` moves here with its registrations, once it trusts this repository's key.
 
-[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/morzecrew/dotdash-utils/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.1.2...v0.2.0
