@@ -52,7 +52,7 @@ parameters:
     description: "What the password prompt names, in the Www-Authenticate header every /v2/ request without a password gets. The default is the example upstream's configuration page gives"
     services: [app]
 images:
-  app: docker.io/library/registry:3.1.2@sha256:82f6ff4a7f982960c8aa51617fea3aabc485df6e55cce80d22deb1de36f1bc3c
+  app: docker.io/library/registry:3.1.4@sha256:638d463b27fba27db23aede408d3460dbf887a5062d5035d05cfeea5505df1e7
 health:
   checks:
     - {name: app, type: command, command: ["hooks/healthy"], timeout: 30s, start_period: 60s}

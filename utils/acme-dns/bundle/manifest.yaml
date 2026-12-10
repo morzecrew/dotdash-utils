@@ -87,10 +87,10 @@ images:
   # Upstream's v2.0.2 never renews its API certificate while it runs, and its
   # image builds the default branch rather than the tag: platform-images
   # builds the tag's source with the fix (acme-dns/acme-dns#410), a drop-in.
-  acme-dns: ghcr.io/morzecrew/acme-dns:2.0.2@sha256:780fa8478aabb9fe8dcf6fae8c964ae06c958ed5f7ee7520af9f8ac7006c4733
+  acme-dns: ghcr.io/morzecrew/acme-dns:2.0.2@sha256:ef1a3c52f67f827540b49086114a81c304222ac2cb29c5c278b69c69a6ce300d
   # Upstream's Caddy with the acme-dns DNS module, as dotdash pins it: the
   # module goes unused here, and one image serves both.
-  caddy: ghcr.io/morzecrew/caddy-acmedns:2.11.9@sha256:670f29427981d9d597c0958a2d43e3e5cde5948b8f8c225bc5ffa7ec1eb6ac07
+  caddy: ghcr.io/morzecrew/caddy-acmedns:2.11.9@sha256:d5388f61dc309e99f18beac75634ecc037002165e44d0c61ed36cab63e89d570
 
 tasks:
   register:
