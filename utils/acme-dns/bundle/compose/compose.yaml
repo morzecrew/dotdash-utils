@@ -70,6 +70,10 @@ services:
     # binds under the sysctl, which reaches this container's network alone.
     user: "65532:65532"
     sysctls: {net.ipv4.ip_unprivileged_port_start: 0}
+    # An init as PID 1 reaps what Caddy would not: each check's wget leaves
+    # its TLS helper, ssl_client, behind, and without a reaper those pile up
+    # to pids_limit, after which no check can start.
+    init: true
     pids_limit: 128
     mem_limit: 128m
     environment:
