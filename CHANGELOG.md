@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-12
+
 ### Fixed
 
 - **acme-dns**: Caddy no longer turns unhealthy after about an hour, with `docker exec` failing on "procReady not received". Each health check left a finished process behind until the container reached its process limit; an init now clears them.
@@ -71,7 +73,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **acme-dns**: an acme-dns server for the DNS-01 checks of dotdash's wildcard certificates, taking new registrations only while `registration` is on. An install of `dotdash-acme-dns` moves here with its registrations, once it trusts this repository's key.
 
-[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/morzecrew/dotdash-utils/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/morzecrew/dotdash-utils/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.2.0...v0.3.0
