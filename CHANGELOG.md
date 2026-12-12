@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **acme-dns**: Caddy no longer turns unhealthy after about an hour, with `docker exec` failing on "procReady not received". Each health check left a finished process behind until the container reached its process limit; an init now clears them.
+
 ## [0.4.0] - 2026-12-06
 
 ### Added
