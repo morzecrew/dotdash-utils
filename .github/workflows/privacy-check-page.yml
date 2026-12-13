@@ -1,0 +1,49 @@
+# privacy-check's page in Chromium and Firefox (utils/privacy-check/tests):
+# each clock comparison, a family not observed, and that no request leaves
+# the page's names. The bundle's install is pr.yml's and main.yml's.
+name: privacy-check page
+
+on:
+  pull_request:
+    paths:
+      - utils/privacy-check/bundle/site/**
+      - utils/privacy-check/bundle/templates/**
+      - utils/privacy-check/tests/**
+      - .github/workflows/privacy-check-page.yml
+  push:
+    branches: [main]
+    paths:
+      - utils/privacy-check/bundle/site/**
+      - utils/privacy-check/bundle/templates/**
+      - utils/privacy-check/tests/**
+      - .github/workflows/privacy-check-page.yml
+
+permissions: {}
+
+jobs:
+  page:
+    # GitHub-hosted: a fork's pull request must not reach a self-hosted runner.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: utils/privacy-check/tests
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - name: Install
+        run: npm ci
+
+      - name: Install Chromium and Firefox
+        run: npx playwright install --with-deps --only-shell chromium firefox
+
+      - name: Test the page
+        run: npx playwright test

@@ -9,7 +9,7 @@ on:
   workflow_call:
     inputs:
       bundle:
-        description: "The bundle: vaultwarden, uptime-kuma, beszel, registry, gotify, acme-dns or sync-proxy"
+        description: "The bundle: vaultwarden, uptime-kuma, beszel, registry, gotify, acme-dns, sync-proxy or privacy-check"
         type: string
         required: true
       version:
@@ -53,7 +53,9 @@ jobs:
   # zone and loopback address, the API on plain HTTP, since no CA reaches a
   # rig. sync-proxy: a name the rig reaches and one that resolves to loopback,
   # so the check task sees a handshake go through and a private address
-  # refused; its pre-apply hook sets the users secret.
+  # refused; its pre-apply hook sets the users secret. privacy-check: the
+  # rig's names under Caddy's own CA, and DB-IP's file from the fixture its
+  # pre-apply hook serves on 198.51.100.80.
   bundle:
     permissions:
       contents: read
@@ -72,10 +74,10 @@ jobs:
       runs-on: ${{ inputs.runs-on }}
       # One run builds several bundles: each archive travels under its own name.
       artifact: ${{ inputs.bundle }}
-      bundle-dir: ${{ contains(fromJSON('["acme-dns", "sync-proxy"]'), inputs.bundle) && 'utils' || 'cover-apps' }}/${{ inputs.bundle }}/bundle
-      version-paths: ${{ contains(fromJSON('["acme-dns", "sync-proxy"]'), inputs.bundle) && 'utils' || 'cover-apps' }}/${{ inputs.bundle }}/bundle
+      bundle-dir: ${{ contains(fromJSON('["acme-dns", "sync-proxy", "privacy-check"]'), inputs.bundle) && 'utils' || 'cover-apps' }}/${{ inputs.bundle }}/bundle
+      version-paths: ${{ contains(fromJSON('["acme-dns", "sync-proxy", "privacy-check"]'), inputs.bundle) && 'utils' || 'cover-apps' }}/${{ inputs.bundle }}/bundle
       package: dotdash-utils/${{ inputs.bundle }}
-      smoke-hooks: ${{ contains(fromJSON('["acme-dns", "sync-proxy"]'), inputs.bundle) && format('.github/{0}-smoke.d', inputs.bundle) || '.github/smoke.d' }}
+      smoke-hooks: ${{ contains(fromJSON('["acme-dns", "sync-proxy", "privacy-check"]'), inputs.bundle) && format('.github/{0}-smoke.d', inputs.bundle) || '.github/smoke.d' }}
       # Upstream's images, pinned in each manifest and moved by Renovate.
       components: ""
       schema-image: ""
@@ -89,7 +91,8 @@ jobs:
         "registry": "",
         "gotify": "admin_password",
         "acme-dns": "",
-        "sync-proxy": ""
+        "sync-proxy": "",
+        "privacy-check": ""
         }')[inputs.bundle] }}
       init-args: >-
         ${{ fromJSON('{
@@ -99,7 +102,8 @@ jobs:
         "registry": "--set image=team/api:1.4.2",
         "gotify": "",
         "acme-dns": "--domain auth.rig.invalid --set address=127.0.0.1 --set nameserver=ns.rig.invalid --set api_tls=none",
-        "sync-proxy": "--set destinations=example.com,localhost"
+        "sync-proxy": "--set destinations=example.com,localhost",
+        "privacy-check": "--domain check.rig.invalid --set tls=internal --set geoip_url=http://198.51.100.80:8099/"
         }')[inputs.bundle] }}
       # smoke-update installs the published :main, or :stable for a release,
       # first, trusting its key.

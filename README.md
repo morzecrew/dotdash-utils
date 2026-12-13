@@ -42,13 +42,14 @@ on the servers. Every app keeps these rules:
 | --- | --- |
 | [acme-dns](https://morzecrew.github.io/dotdash-utils/latest/utils/acme-dns/) | an acme-dns server, which answers the DNS-01 checks of the wildcard certificates dotdash servers and relays take |
 | [sync-proxy](https://morzecrew.github.io/dotdash-utils/latest/utils/sync-proxy/) | an HTTP and SOCKS5 proxy for morzer's targets, sync and backups, so the store sees one address rather than each machine's; a login per machine reaches the names you list on port 443, and nothing else |
+| [privacy-check](https://morzecrew.github.io/dotdash-utils/latest/utils/privacy-check/) | a page that shows a browser what a site learns of its location: the address per family and where it seems to be, beside the browser's own timezone and languages, kept nowhere |
 
 ## Installing one
 
-Every bundle needs morzer 0.17.1 or later, sync-proxy 0.18.0, and a cover app
-needs dotdash 0.16.0 or later in front of it, or dotdash-relay 0.29 or later
-(0.16.0 to 0.28 with `own-site`), whose site creates the network the app
-joins. Each bundle's page has its own steps; they all start with:
+Every bundle needs morzer 0.17.1 or later, sync-proxy and privacy-check
+0.18.0, and a cover app needs dotdash 0.16.0 or later in front of it, or
+dotdash-relay 0.29 or later (0.16.0 to 0.28 with `own-site`), whose site
+creates the network the app joins. Each bundle's page has its own steps; they all start with:
 
 ```sh
 sudo morzer init --release oci://ghcr.io/morzecrew/dotdash-utils/<bundle>:stable …
@@ -79,6 +80,9 @@ utils/<bundle>/bundle       a utility's bundle
 .github/smoke.d             what the rig checks after installing each cover app
 .github/acme-dns-smoke.d    and acme-dns
 .github/sync-proxy-smoke.d  and sync-proxy
+.github/privacy-check-smoke.d
+                            and privacy-check, whose page's own tests are
+                            utils/privacy-check/tests (Playwright)
 pages/                      the docs site, each bundle's page among them
                             (`cd pages && uv run zensical serve`)
 ```

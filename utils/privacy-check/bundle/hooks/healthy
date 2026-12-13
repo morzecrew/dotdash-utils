@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Healthy while both containers' own checks pass: geoip answers /where, and
+# Caddy answers the page's name and v4's /where under their certificates.
+set -euo pipefail
+project=${DOTDASH_PRIVACY_CHECK_COMPOSE_PROJECT:-dotdash-privacy-check}
+states=$(docker compose -p "$project" ps --format '{{.Service}}={{.Health}}')
+health=$(sed -n 's/^geoip=//p' <<<"$states")
+if [ "$health" != healthy ]; then
+  echo "geoip is not healthy (${health:-not running}): \`docker compose -p $project logs geoip\` says why" >&2
+  exit 1
+fi
+health=$(sed -n 's/^caddy=//p' <<<"$states")
+if [ "$health" != healthy ]; then
+  echo "Caddy is not healthy (${health:-not running}): the page or v4's /where does not answer;" \
+    "before its first certificates, check that the page's name and v4.<name> resolve here and that 443 is reachable" >&2
+  exit 1
+fi
+echo "the page and v4's /where answer through Caddy"

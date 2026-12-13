@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=https://morzecrew.github.io/morzer/schemas/selfhost-v1alpha1-manifest.json
+api_version: selfhost/v1alpha1
+kind: application-release
+
+metadata:
+  name: dotdash-privacy-check
+  # Stamped by `morzer release build --version X`, together with VERSION.
+  version: 0.0.0
+  description: A page that shows a browser what a site learns of its location, the address each request comes from per family with where it seems to be, beside the browser's own timezone and languages, answered on this machine and kept nowhere
+  vendor: morzecrew
+  release_notes: RELEASE.md
+
+providers:
+  runtime: {name: compose}
+  health: {name: http}
+
+runtimes:
+  compose:
+    files:
+      - compose/compose.yaml
+    options:
+      project: dotdash-privacy-check
+
+configuration:
+  # Caddy's: the three names, the page's headers and /where's CORS.
+  - template: templates/Caddyfile.tmpl
+    target: /etc/dotdash-privacy-check/Caddyfile
+    mode: "0644"
+
+compatibility:
+  # 0.18.0 checks requirements.ports by address.
+  min_manager_version: "0.18.0"
+  rollback_safe: true
+  database: none
+
+requirements:
+  architectures: [amd64, arm64]
+  tools:
+    docker: ">=28.0.0"
+    compose: ">=2.35.0"
+  memory: 384MiB
+  disk: 512MiB
+  # Caddy is on the host's network and binds 443 itself; geoip's port is
+  # published on loopback alone, for Caddy.
+  ports:
+    - "443"
+    - "127.0.0.1:8643"
+
+# Install with --domain, the page's name, such as check.example.com: A and
+# AAAA records for it, an A record alone for v4.<name> and an AAAA record
+# alone for v6.<name>.
+parameters:
+  tls:
+    type: enum
+    values: [letsencrypt, internal]
+    default: letsencrypt
+    description: "letsencrypt: certificates for the three names from Let's Encrypt over TLS-ALPN-01, on 443 itself; internal: from Caddy's own CA, which no browser trusts, for a test machine only"
+    services: [caddy]
+  geoip_url:
+    type: string
+    default: https://download.db-ip.com/free/
+    description: "Where the lookup fetches DB-IP's IP to City Lite database each month, as dbip-city-lite-YYYY-MM.mmdb.gz: DB-IP's, or a mirror of it"
+    services: [geoip]
+  geoip_proxy:
+    type: string
+    default: ""
+    description: "An HTTP proxy the monthly fetch goes through, such as http://proxy.example.org:3128; empty, the fetch goes direct"
+    services: [geoip]
+
+images:
+  # Upstream's Caddy with the acme-dns DNS module, as dotdash and acme-dns
+  # pin it: the module goes unused here.
+  caddy: ghcr.io/morzecrew/caddy-acmedns:2.11.9@sha256:d5388f61dc309e99f18beac75634ecc037002165e44d0c61ed36cab63e89d570
+  # platform-images' GeoIP lookup: /where answers with the request's address
+  # and DB-IP Lite's estimate of where it is.
+  geoip: ghcr.io/morzecrew/geoip:0.1.1@sha256:e9c2198e0c4fc13d45c8bef3c8a8841e69738a4f0dba07b9b1104bad5e650869
+
+# The database is DB-IP's, fetched again at start; Caddy's certificates and
+# ACME account are kept.
+backup:
+  volumes:
+    geoip: {consistency: exclude}
+
+health:
+  checks:
+    # The containers' own checks: geoip answers, and Caddy answers the
+    # page's name and v4's /where under their certificates, which Caddy's
+    # first start takes over TLS-ALPN-01 once the names resolve here.
+    - {name: privacy-check, type: command, command: ["hooks/healthy"], timeout: 30s, start_period: 5m}
+
+retention:
+  releases: 3
+  backups: 3
