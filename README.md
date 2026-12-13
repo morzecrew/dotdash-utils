@@ -74,23 +74,6 @@ the first release against one of these minisign public keys:
 | release | `RWSc4Z3yGM6GS2C7s6JlT/9eBdPUGJ/S+64ukBPsHAcsevgt4Y3WxL11` |
 | dev | `RWSSjPSR8UHhYJ2O4Sha76YP7CAJuPDKU+9qf3c1cTncbHotk4rZTSQW` |
 
-## Layout
-
-```
-cover-apps/<app>/bundle     a cover app's bundle
-utils/<bundle>/bundle       a utility's bundle
-.github/smoke.d             what the rig checks after installing each cover app
-.github/acme-dns-smoke.d    and acme-dns
-.github/sync-proxy-smoke.d  and sync-proxy
-.github/privacy-check-smoke.d
-                            and privacy-check, whose page's own tests are
-                            utils/privacy-check/tests (Playwright)
-pages/                      the docs site, each bundle's page among them
-                            (`cd pages && uv run zensical serve`)
-```
-
-Check a bundle change with `morzer release verify --render-check <dir>/bundle`.
-
 ## Licence
 
 MIT — see [LICENSE](LICENSE).
