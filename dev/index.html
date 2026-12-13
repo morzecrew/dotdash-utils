@@ -267,6 +267,8 @@
       
         
       
+        
+      
     
     
     
@@ -672,6 +674,8 @@
       
         
       
+        
+      
     
     
     
@@ -758,6 +762,33 @@
     
   
   sync-proxy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./utils/privacy-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  privacy-check
 
     
   </span>
@@ -985,12 +1016,13 @@ dotdash or on a machine of its own:</p>
   behind a server's or relay's site, so whoever opens the domain finds a live
   app in use, the same as every other install of it on the internet.</li>
 <li><strong><a href="utils/acme-dns/">Utilities</a>:</strong> what dotdash's machines lean on, such as
-  an acme-dns server for their wildcard certificates, and a proxy for
-  morzer's sync and backups.</li>
+  an acme-dns server for their wildcard certificates, a proxy for morzer's
+  sync and backups, and a page that shows a browser what a site learns of
+  its location.</li>
 </ul>
 <h2 id="what-every-machine-needs">What every machine needs<a class="headerlink" href="#what-every-machine-needs" title="Permanent link">&para;</a></h2>
 <p>Docker ≥ 28 with Compose ≥ 2.35, <code>sops</code>, <code>age</code>, and morzer ≥ 0.17.1 (0.18.0
-for sync-proxy), as on
+for sync-proxy and privacy-check), as on
 <a href="https://morzecrew.github.io/dotdash/latest/#what-every-machine-needs">every dotdash machine</a>.
 A cover app also needs dotdash 0.16.0 or later in front of it, or
 dotdash-relay 0.29 or later (0.16.0 to 0.28 with the <code>own-site</code> profile): its
