@@ -1,0 +1,62 @@
+# telltale: the log of phase 2 of spec 0002: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 2
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-13T20:25:27Z"
+  plan: |-
+    P2 Memos.
+    Files (dotdash-utils):
+    - cover-apps/memos/bundle/{manifest.yaml,compose/compose.yaml,config/instance.json,hooks/healthy,secrets.schema.yaml,RELEASE.md,VERSION}, cover-apps/memos/README.md: docker.io/neosmemo/memos:26.11.3 by digest (row 2); one container on the site network as memos (http://memos:5230), no port, read_only, cap_drop ALL, no-new-privileges, GODEBUG multipathtcp=0, mem_limit 64m, pids_limit (rows 3, 6); SQLite on a volume at /var/opt/memos (row 6); the declarative configuration at /etc/memos/config: ACCESS private, GENERAL registration off, STORAGE the one local storage, users/admin from the admin_password secret (rows 6, 7).
+    - .github/smoke.d/81-memos.sh: the stranger's view (sign-in page, needsSetup false, registration and every write refused, a public memo and link metadata unreadable without a sign-in), the admin's workflow (sign in, write a public memo, list it), then admit memos go (rows 4, 6, 7).
+    - .github/smoke.d/pre-apply/10-site-network.sh: memos joins the internal list (p1#10).
+    - workflows: memos in the lists; _bundle.yml operator-secrets memos: admin_password.
+    - README, pages/docs/cover-apps/{memos.md,index.md}, nav, docs index, CHANGELOG (row 10).
+    Files (dotdash): roster COVER_APPS, cover URLS memos:5230 and install() making admin_password, web list, i18n, schema.d.ts, e2e counts, tests LATER, cover-site guide's roll-back-by-hand list, CHANGELOG (row 9).
+    Decisions the spec leaves:
+    1. Row 7 (OPEN): A, Memos 26.11.3's declarative configuration, applied at startup after migration and before the server serves, creates users/admin with the password from ${file:/run/secrets/admin_password}.
+    2. The container runs as 10001, the user upstream's entrypoint drops to: as root it needs CAP_CHOWN, CAP_SETUID and CAP_SETGID for its chown and su-exec, which row 3 drops.
+    3. Row 6's webhooks: 26.11.3 has no instance switch; each user's own, only that user may add one, so with registration off only the operator could. Remote storage: STORAGE declared, so the API refuses an S3 storage.
+    4. The account's name is admin: the file names users/admin literally, as substitution cannot build a resource name.
+    5. rollback_safe false: Memos migrates its SQLite forward.
+- n: 2
+  decision: 7
+  grade: OPEN
+  class: discovery
+  at: "2026-12-13T20:25:38Z"
+  attempt: 1
+  claim: |-
+    Memos 26.11.3 reads declarative configuration from /etc/memos/config at startup, after migrating and before it serves, and creates a declared users/admin with role ADMIN from a password given as ${file:/path}
+  evidence: |-
+    `docker run neosmemo/memos:26.11.3 with config/instance.json` applied configuration changes="[adopt instance/settings/ACCESS create instance/settings/GENERAL create users/admin]" then Server running on port 5230
+  action: decided
+  proposal: |-
+    ASSUMED: Memos' admin is users/admin, declared in the bundle's config/instance.json with its password from the admin_password secret by ${file:/run/secrets/admin_password}, created at the first start before the server listens
+  options:
+  - |-
+    B: a loopback copy of the server and a setup step, as uptime-kuma's: a script to keep for what the release does itself
+  - "C: reject Memos"
+  lean: "A, the pinned release's declarative configuration"
+- n: 3
+  decision: 3
+  grade: LOCKED
+  class: discovery
+  at: "2026-12-13T20:25:38Z"
+  attempt: 1
+  claim: |-
+    upstream's entrypoint starts as root, chowns /var/opt/memos and drops to 10001 with su-exec, which needs CAP_CHOWN, CAP_SETUID and CAP_SETGID; with cap_drop ALL it fails, and started as 10001 it skips that branch
+  evidence: |-
+    `docker run --entrypoint cat neosmemo/memos:26.11.3 /usr/local/memos/entrypoint.sh` if [ "$(id -u)" = "0" ] && [ -z "${MEMOS_ENTRYPOINT_SWITCHED:-}" ]; then ... exec su-exec
+  action: halted
+  proposal: |-
+    ASSUMED: Memos' compose runs it as user 10001:10001, the user upstream's entrypoint drops to, whose fresh volume the image already owns, and keeps cap_drop ALL
+  options:
+  - |-
+    cap_add CHOWN, SETUID, SETGID: an exception to row 3, which fails admission
+  lean: user 10001:10001
+- n: 4
+  at: "2026-12-13T20:26:26Z"
+  note: |-
+    Halted before any code (p2#3). What the owner needs to decide on: Memos 26.11.3 as published fails under cap_drop ALL ('su-exec: setgroups(10001): Operation not permitted'); started as 10001:10001 it ran read-only with cap_drop ALL and no-new-privileges, row 7's option A created users/admin before it served, registration was refused (403), a public memo, the memo list and link metadata answered 401 to a stranger, peak 29 MiB of 64, and on an open network it sent nothing in four minutes. The same question comes back for Excalidraw's and OmniTools' nginx, which start as root and setuid to nginx (101).

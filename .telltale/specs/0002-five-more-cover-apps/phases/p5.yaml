@@ -1,0 +1,129 @@
+# telltale: the log of phase 5 of spec 0002: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 2
+phase: 5
+entries:
+- n: 1
+  at: "2026-12-13T20:31:55Z"
+  plan: |-
+    P5 Dufs.
+    Files (dotdash-utils):
+    - cover-apps/dufs/bundle/{manifest.yaml,compose/compose.yaml,hooks/healthy,secrets.schema.yaml,RELEASE.md,VERSION}, cover-apps/dufs/README.md: docker.io/sigoden/dufs:v0.47.0 by digest (row 2); one container on the site network as dufs (http://dufs:5000), no port, read_only, cap_drop ALL, no-new-privileges, mem_limit 32m, pids_limit (rows 3, 8); its own volume files at /srv mounted read-only; dufs --config /run/secrets/config /srv, the config being the secret config, so no password reaches its command line; upload, delete, archive, search and symlinks stay at upstream's off (row 8). Rust, so no GODEBUG.
+    - .github/smoke.d/84-dufs.sh: the stranger's view (401 with a password prompt at every path, every write refused), the operator's workflow (a file put in the volume from the rig, listed and read signed in, writes, archive and a symlink out of the volume refused signed in), then admit dufs (row 4).
+    - .github/smoke.d/pre-apply/10-site-network.sh: dufs joins the internal list; pre-apply/20-secrets.sh sets config with a sha-512 crypt line, its password kept in /rig.
+    - workflows: dufs in the lists.
+    - README, pages/docs/cover-apps/{dufs.md,index.md}, nav, CHANGELOG (row 10).
+    Files (dotdash): roster COVER_APPS, cover URLS dufs:5000 and install() writing the config secret, web list, i18n, schema.d.ts, e2e counts, tests LATER, CHANGELOG (row 9).
+    Decisions the spec leaves:
+    1. The secret is dufs' whole config file, auth: with one <user>:<password or $6$ hash>@/:ro line per account; the manager writes a plain password, as its Python has no sha-512 crypt.
+    2. Health: the image is one static binary with no client, so no compose healthcheck; hooks/healthy asks it from the host over bash's /dev/tcp: /__dufs__/health answers 200 and / answers 401.
+    3. The volume starts empty; the operator puts files in it on the host. No seed.
+- n: 2
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-13T20:32:04Z"
+  attempt: 1
+  claim: |-
+    row 8 has dufs read its logins from a config file the secrets render, but the image is one static binary with no shell to assemble a file, so the rendered secret must be the whole config file, and the manager's Python 3.13 has no sha-512 crypt for a hashed line
+  evidence: |-
+    `docker run --rm sigoden/dufs:v0.47.0 --help` -c, --config <file>  Specify configuration file
+  action: departed
+  proposal: |-
+    ASSUMED: dufs' one secret, config, is its whole configuration file, auth: with one <user>:<password or $6$ sha-512 crypt hash>@/:ro line per account, which it reads with --config /run/secrets/config
+  options:
+  - |-
+    a DUFS_AUTH line in an env_file: the password in the container's environment, not a config file
+  - |-
+    a host hook that writes the file from a password secret: a file outside morzer's rendered secrets
+  lean: the secret is the whole config file
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-13T20:32:04Z"
+  attempt: 1
+  claim: |-
+    dufs' image holds nothing but its binary, so no compose healthcheck can ask it from inside, as every other app's does
+  evidence: "`docker history sigoden/dufs:v0.47.0` COPY /bin/dufs /bin/dufs"
+  action: decided
+  proposal: |-
+    ASSUMED: dufs has no compose healthcheck; hooks/healthy asks it from the host over bash's /dev/tcp at its address on the site network, healthy when /__dufs__/health answers 200 and / answers 401
+  options:
+  - "curl from the host: a tool the host may lack"
+  - "a second image to run a client: one more pin to move"
+  lean: bash /dev/tcp from the host
+- n: 4
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-13T20:41:23Z"
+  attempt: 1
+  claim: |-
+    dufs runs docker.io/sigoden/dufs:v0.47.0 by its index digest (amd64 and arm64), unpatched, which Renovate's manifest regex matches; the rig installed it as morzer pulls it
+  evidence: "`bash rig-smoke.sh utils-0002 dufs` dufs 0.0.0-rig.1 applied"
+  action: decided
+- n: 5
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-13T20:41:23Z"
+  attempt: 1
+  claim: |-
+    dufs' one container runs as upstream publishes it, root with no capability, on the site network alone as dufs, no port, read-only, no-new-privileges, mem_limit 32m and pids_limit 64, its volume read-only; Rust, so no GODEBUG; admit checks each from docker inspect
+  evidence: |-
+    `bash rig-smoke.sh utils-0002 dufs` admitted: at most 9 MiB of 32, on dotdash-relay_edge alone, which reaches out nowhere
+  action: decided
+- n: 6
+  at: "2026-12-13T20:41:23Z"
+  note: |-
+    Built beyond the plan: admission.bash's browse now takes a URL with a login (http://user:pass@host/), parsing the host past it, so the browser signs in to dufs; the cover rules in README and the cover index name anonymous access among the defaults a bundle may close, as dufs' default is no password. The manager writes a plain password in dufs' config, not a $6$ hash: it keeps none, the secret is encrypted at rest and rendered to /run, and its Python has no sha-512 crypt. A stranger reaches /__dufs__/health and the page's files under /__dufs_v<version>__/, as on any install; the docs page says so. On an open network dufs sent nothing in three and a half minutes.
+- n: 7
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-13T20:46:58Z"
+  attempt: 1
+  claim: |-
+    dufs answers /__dufs__/health, its page's files under /__dufs_v<version>__/ and OPTIONS to anyone, before its login check, so not every path is behind a login; no flag turns this off
+  evidence: |-
+    `curl http://<dufs>:5000/__dufs_v0.47.0__/index.js; curl /__dufs__/health; curl -X OPTIONS /` 200 32849 bytes; 200 {"status":"OK"}; 200 Allow: GET,HEAD,PUT,OPTIONS,DELETE,PATCH,PROPFIND,COPY,MOVE,CHECKAUTH,LOGOUT
+  action: departed
+  proposal: |-
+    ASSUMED: Dufs serves a dedicated volume read-only, every path but its health check, its page's files and OPTIONS (which upstream answers anyone) behind a login from a config file the secrets render, with upload, delete, archive, search and symlink following off; mem_limit 32m
+  options:
+  - |-
+    reject dufs: these three are what every install answers, and confirm a version only to whoever guesses it
+  - "patch or front it to refuse them: a patched image, which row 2 forbids"
+  lean: |-
+    keep, the docs page naming them and the smoke checking the health path is the one a stranger reads
+- n: 8
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-13T20:46:58Z"
+  attempt: 1
+  claim: |-
+    a signed-in dufs user can mint a share token with ?tokengen, and ?token= opens that one path with no password for three days; dufs has no switch for it, against section 4's no sharing and row 8's every path behind a login
+  evidence: |-
+    `gh api repos/sigoden/dufs/contents/src/auth.rs?ref=v0.47.0` const TOKEN_EXPIRATION: u64 = 1000 * 60 * 60 * 24 * 3; generate_token signs path:exp with a key derived from the user and password
+  action: departed
+  proposal: |-
+    ASSUMED: dufs' share tokens stay as upstream ships them: only a login's holder mints one, for one path and three days, and a new password ends them all; the docs page says so, and the manager's install discards the password it makes, so nobody holds it
+  options:
+  - reject dufs for sharing it cannot turn off
+  - "a patched image without tokens: row 2 forbids it"
+  lean: keep, documented
+- n: 9
+  at: "2026-12-13T20:46:58Z"
+  note: |-
+    Review of phase 5 (15 findings). Fixed: the smoke's stranger checks now read the health path, refuse ?json and ?tokengen with 401, and try MKCOL, COPY, MOVE, PROPPATCH and LOCK as a stranger; signed in it checks the page offers no upload, delete, search or archive (allow_* all false); the symlink step reruns. Docs: share tokens, and keep the config file to its logins, since an allow- line there would turn on what row 8 keeps off (the read-only mount still refuses writes). Bundle values chosen: pids_limit 64 (dufs runs a thread per CPU and no child process), disk 64MiB (a 4 MB image), min_manager_version 0.16.0 and rollback_safe true (it keeps no state of its own; its volume is backed up as any app's), placement among the relays behind the entry ones, beside registry and gotify.
+- n: 10
+  at: "2026-12-13T20:47:04Z"
+  note: |-
+    Correction to p5#9: pids_limit is 128, as cyberchef's, not 64. dufs' runtime starts a worker thread per CPU, and threads count against the limit, so 64 would stop it on a host with more CPUs than that.
+- n: 11
+  at: "2026-12-13T20:47:09Z"
+  review: |-
+    15 findings: 3 fixed (stranger checks, signed-in search, WebDAV writes), 3 logged (p5#7, p5#8, p5#9), 9 already logged (p1#4, p1#5, p1#8, p5#1, p5#3, p5#6)

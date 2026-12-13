@@ -69,3 +69,73 @@ decisions:
   grade: ASSUMED
   text: |-
     Each app gets a README table row and a cover docs page naming what a stranger can reach and what it calls out to, as the existing five have.
+- id: 11
+  grade: ASSUMED
+  text: |-
+    the browser apps' smoke runs chromedp/headless-shell, pinned by tag and digest in .github/smoke.d/admission.bash, on the site network, driven over Chrome's --remote-debugging-pipe from bash, and reads every URL the page asked from Chrome's NetLog
+  from: p1#2
+- id: 12
+  grade: ASSUMED
+  text: |-
+    CyberChef, Excalidraw and OmniTools declare backup.data none and min_manager_version 0.20.0
+  from: p1#3
+- id: 13
+  grade: ASSUMED
+  text: |-
+    each new app's smoke runs on linux/amd64 in bundle-ci, as the five existing apps' do; arm64 rests on the image index carrying linux/arm64 and the manifest's architectures, until bundle-ci's rig installs tools per architecture
+  from: p1#4
+- id: 14
+  grade: ASSUMED
+  text: |-
+    one dotdash PR adds the five apps to the manager's cover catalog, a commit per app, each with its install, swap and uninstall tests
+  from: p1#5
+- id: 15
+  grade: ASSUMED
+  text: |-
+    the static apps keep upstream's worker_processes auto and mem_limit 32m; their docs say the cap holds to about 32 CPUs
+  from: p1#6
+- id: 16
+  grade: ASSUMED
+  text: |-
+    admit fails an app whose cgroup memory.peak after its workflow exceeds three quarters of its mem_limit, which then goes up a tier
+  from: p1#8
+- id: 17
+  grade: ASSUMED
+  text: |-
+    in the smoke, the app's alias on the site's network stands for the site; the browser fails the app on any other host its NetLog shows
+  from: p1#9
+- id: 18
+  grade: ASSUMED
+  text: |-
+    pre-apply/10-site-network.sh creates the site network internal for the apps admitted under this spec alone, by name
+  from: p1#10
+- id: 19
+  grade: ASSUMED
+  text: |-
+    Memos' admin is users/admin, declared in the bundle's config/instance.json with its password from the admin_password secret by ${file:/run/secrets/admin_password}, created at the first start before the server listens
+  from: p2#2
+- id: 20
+  grade: ASSUMED
+  text: |-
+    Memos' compose runs it as user 10001:10001, the user upstream's entrypoint drops to, whose fresh volume the image already owns, and keeps cap_drop ALL
+  from: p2#3
+- id: 21
+  grade: ASSUMED
+  text: |-
+    dufs' one secret, config, is its whole configuration file, auth: with one <user>:<password or $6$ sha-512 crypt hash>@/:ro line per account, which it reads with --config /run/secrets/config
+  from: p5#2
+- id: 22
+  grade: ASSUMED
+  text: |-
+    dufs has no compose healthcheck; hooks/healthy asks it from the host over bash's /dev/tcp at its address on the site network, healthy when /__dufs__/health answers 200 and / answers 401
+  from: p5#3
+- id: 23
+  grade: ASSUMED
+  text: |-
+    Dufs serves a dedicated volume read-only, every path but its health check, its page's files and OPTIONS (which upstream answers anyone) behind a login from a config file the secrets render, with upload, delete, archive, search and symlink following off; mem_limit 32m
+  from: p5#7
+- id: 24
+  grade: ASSUMED
+  text: |-
+    dufs' share tokens stay as upstream ships them: only a login's holder mints one, for one path and three days, and a new password ends them all; the docs page says so, and the manager's install discards the password it makes, so nobody holds it
+  from: p5#8

@@ -1,0 +1,31 @@
+# telltale: the log of phase 3 of spec 0002: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 2
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-13T20:27:12Z"
+  plan: |-
+    P3 Excalidraw. Admission before the bundle: row 5's browser check, as admission.bash's browse runs it, against the published image (excalidraw/excalidraw latest, pinned by its digest sha256:f7ee194a…) on the rig's internal site network as excalidraw. If the page asks any host but excalidraw, the app fails admission (section 8: rejected rather than patched, row 1: not replaced): the phase ends with the reason logged, and no bundle, smoke, docs, Renovate or manager change is made. If it passes, the bundle follows CyberChef's (rows 2, 3, 5) with Excalidraw's nginx started as 101, which waits on p2#3.
+    Files: none in either repository unless the app passes; the phase log.
+    Decisions the spec leaves: none beyond p2#3's question, which applies only if the page passes.
+- n: 2
+  decision: 5
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-13T20:27:35Z"
+  attempt: 1
+  claim: |-
+    Excalidraw fails admission on row 5: on the rig's internal site network its page asks a CDN for its fonts and loads an analytics script from a third host, so it is rejected, not patched (section 8), and not replaced (row 1); no bundle is built
+  evidence: |-
+    `SMOKE_PROJECT=excalidraw browse "http://excalidraw/" ... (admission.bash, excalidraw/excalidraw@sha256:f7ee194a…)` the page asked excalidraw <a CDN host> <an analytics host> where it may ask excalidraw alone
+  action: decided
+- n: 3
+  at: "2026-12-13T20:27:35Z"
+  note: |-
+    Excalidraw rejected: 41 font requests (Assistant, Nunito, Excalifont, Comic Shanns) went to an object-storage CDN and one analytics script was loaded from another host, every time the page opened, with no visitor action. Hosts left unnamed here on purpose. Nothing was built for it: no bundle, smoke hook, docs, Renovate entry or manager commit, and the spec's other apps go on (row 1). Its nginx would also have needed p2#3's answer (it starts as root and setuid to 101).
+- n: 4
+  at: "2026-12-13T20:27:42Z"
+  note: |-
+    Correction to p3#3: 41 counts NetLog events, not requests. The page asked seven font files (four weights of Assistant, Nunito, Excalifont, Comic Shanns) from the CDN and one script from the analytics host.
