@@ -1,6 +1,6 @@
 # Spec 0002 — Five more cover apps
 
-- **Status:** 📝 Draft
+- **Status:** 🚧 In progress. P1 (CyberChef) and P5 (Dufs) shipped 2026-12-13 in #47 and #51 with dotdash #637; P3 (Excalidraw) and P4 (OmniTools) failed admission, their pages fetching from other hosts; P2 (Memos) remains, cleared by the owner to run as user 10001.
 - **Scope:** Five new cover-app bundles: CyberChef, Memos, Excalidraw,
   OmniTools and Dufs, each upstream's image as published, under the rules
   the five existing apps keep, admitted by checks added to each bundle's
