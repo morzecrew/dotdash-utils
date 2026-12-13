@@ -1,0 +1,37 @@
+# Dufs as published, one container, on the network of the site in front of
+# it and no other: it publishes no port, and only that site reaches it, as
+# http://dufs:5000. Every path asks a stranger for a password. It serves its
+# own volume, mounted read-only, and reads its logins from the config secret,
+# its whole configuration file, so no password is on its command line.
+# Upload, delete, archive, search and symlinks out of the volume stay off, as
+# upstream ships them.
+services:
+  app:
+    image: ${DUFS_IMAGE_APP:?set by morzer}
+    command: ["--config", "/run/secrets/config", "/srv"]
+    restart: unless-stopped
+    # Root in the container, as published, with no capability: it only reads.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 32m
+    pids_limit: 128
+    secrets: [config]
+    volumes:
+      - files:/srv:ro
+    networks:
+      site:
+        aliases: [dufs]
+    # None here: the image holds nothing but dufs, so hooks/healthy asks it
+    # from the host.
+
+volumes:
+  files: {}
+
+secrets:
+  config: {file: "${DUFS_SECRETS_DIR:?set by morzer}/config"}
+
+networks:
+  site:
+    name: ${DUFS_PARAM_NETWORK:-dotdash-relay_edge}
+    external: true
