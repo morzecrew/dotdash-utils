@@ -1,0 +1,27 @@
+# telltale: the log of phase 4 of spec 0002: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 2
+phase: 4
+entries:
+- n: 1
+  at: "2026-12-13T20:29:39Z"
+  plan: |-
+    P4 OmniTools. Admission before the bundle, as in phase 3: row 5's browser check, admission.bash's browse, against the published image (iib0011/omni-tools:0.7.0 by its digest sha256:85f0e052…) on the rig's internal site network as omni-tools. A page that asks any host but omni-tools fails the app (section 8, row 1): the phase ends with the reason logged and nothing built. If it passes, the bundle follows CyberChef's, with its nginx started as 101, which waits on p2#3.
+    Files: none unless the app passes; the phase log.
+    Decisions the spec leaves: none beyond p2#3's question, if the page passes.
+- n: 2
+  decision: 5
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-13T20:29:39Z"
+  attempt: 1
+  claim: |-
+    OmniTools fails admission on row 5: on the rig's internal site network its home page asks a public icon API and two fallback hosts for its icons, so it is rejected, not patched (section 8), and not replaced (row 1); no bundle is built
+  evidence: |-
+    `SMOKE_PROJECT=omni-tools browse "http://omni-tools/" ... (admission.bash, iib0011/omni-tools:0.7.0@sha256:85f0e052…)` the page asked <an icon API host> <a fallback host> <a fallback host> omni-tools where it may ask omni-tools alone
+  action: decided
+- n: 3
+  at: "2026-12-13T20:29:39Z"
+  note: |-
+    OmniTools rejected: its home page fetches its icons at run time from a public icon API, trying two fallback hosts when the first is unreachable, as it opens and with no visitor action. Hosts left unnamed here on purpose. Nothing was built: no bundle, smoke hook, docs, Renovate entry or manager commit. Its nginx starts as root and setuid to 101, so it would also have needed p2#3's answer.
