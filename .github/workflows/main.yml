@@ -15,7 +15,7 @@ on:
       bundle:
         description: The bundle to build and publish, or all of them
         type: choice
-        options: [all, vaultwarden, uptime-kuma, beszel, registry, gotify, cyberchef, acme-dns, sync-proxy, privacy-check]
+        options: [all, vaultwarden, uptime-kuma, beszel, registry, gotify, cyberchef, dufs, acme-dns, sync-proxy, privacy-check]
         default: all
 
 permissions: {}
@@ -39,7 +39,7 @@ jobs:
           WANT: ${{ inputs.bundle }}
         run: |
           set -euo pipefail
-          covers="vaultwarden uptime-kuma beszel registry gotify cyberchef"
+          covers="vaultwarden uptime-kuma beszel registry gotify cyberchef dufs"
           all="${covers} acme-dns sync-proxy privacy-check"
           if [ -n "${WANT}" ]; then
             if [ "${WANT}" = all ]; then names=${all}; else names=${WANT}; fi

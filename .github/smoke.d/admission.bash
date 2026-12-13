@@ -31,7 +31,7 @@ refused() {
 # as Chrome's own log of every request it made says.
 browse() {
 	local url=$1 expression=$2 host network out pid target session got='' asked
-	host=${url#*://} && host=${host%%[:/]*}
+	host=${url#*://} && host=${host%%/*} && host=${host##*@} && host=${host%%:*}
 	network=$(sudo docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}' "$(service_container app)")
 	out=$(mktemp -d)
 	sudo docker pull -q "${BROWSER}" >/dev/null

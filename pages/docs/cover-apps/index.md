@@ -14,6 +14,7 @@ is every other install of that app on the internet.
 | [registry](registry.md) | a private container registry: an empty page, and a password prompt at `/v2/` | 64 MiB |
 | [gotify](gotify.md) | a push-notification server's login page, its one account never upstream's default | 64 MiB |
 | [cyberchef](cyberchef.md) | a data toolkit that works for anyone, in their browser, with no account | 32 MiB |
+| [dufs](dufs.md) | a file server's password prompt at every path, its files read-only behind it | 32 MiB |
 
 ## Which app where
 
@@ -21,14 +22,15 @@ Use more than one across your machines, so no one app names them all.
 Relays meet probes first:
 
 - vaultwarden or beszel on the relays devices enter by;
-- registry or gotify on the relays behind them;
+- registry, gotify or dufs on the relays behind them;
 - uptime-kuma on the servers;
 - cyberchef anywhere, a public tool among the login pages.
 
 ## The rules every app keeps
 
 - **Upstream's image as published**, and its defaults, except what closes a
-  first-run page, signups, update checks and outbound calls.
+  first-run page, signups, anonymous access, update checks and outbound
+  calls.
 - **No first-run page is ever public**, and strangers see only what any
   install of the app shows them.
 - **Its data is on a volume**, so the backup before an update holds it; an
