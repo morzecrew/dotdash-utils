@@ -1,6 +1,6 @@
 # Spec 0001 — Browser privacy checker
 
-- **Status:** 🚧 In progress. P1 (the geoip lookup image, platform-images #252) shipped 2026-12-13; P2 (the bundle and page) remains.
+- **Status:** ✅ Complete. P1 (the geoip lookup image, platform-images #252, 0.1.1 in #253) and P2 (the privacy-check bundle and page, #42) shipped 2026-12-13.
 - **Scope:** A new utility bundle, `privacy-check`, that serves a page on
   its own domain showing what a desktop browser gives a site about its
   location: the address each request arrives from per family, a GeoIP

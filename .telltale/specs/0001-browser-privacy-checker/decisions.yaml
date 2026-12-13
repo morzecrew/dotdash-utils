@@ -25,9 +25,16 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    The page is first-party HTML, CSS and JavaScript only, served with Content-Security-Policy default-src 'self'; connect-src 'self' https://v4.<name> https://v6.<name>, no cookies, no analytics and no third-party request.
+    The page is first-party HTML, CSS and JavaScript only, served with Content-Security-Policy default-src 'self'; connect-src 'self' https://v4.<name> https://v6.<name>, Referrer-Policy no-referrer and X-Content-Type-Options nosniff, no Permissions-Policy, no cookies, no analytics and no third-party request; v4 and v6 answer 404 to everything but /where.
   paths:
   - "utils/privacy-check/**"
+  history:
+  - at: "2026-12-13T13:24:21Z"
+    field: text
+    was: |-
+      The page is first-party HTML, CSS and JavaScript only, served with Content-Security-Policy default-src 'self'; connect-src 'self' https://v4.<name> https://v6.<name>, no cookies, no analytics and no third-party request.
+    why: The owner accepted p2#9 as built on 2026-12-13.
+    from: p2#9
 - id: 5
   grade: LOCKED
   text: |-
@@ -106,8 +113,15 @@ decisions:
 - id: 12
   grade: ASSUMED
   text: |-
-    the lookup answers for the last X-Forwarded-For entry, the one the proxy in front sets (Caddy sets it to the client's address and drops what an untrusted client sent), and for its peer's address when the header is absent; a last entry that is not an address is refused with 400; its port is published nowhere but to that proxy
+    the lookup answers for the last X-Forwarded-For entry, the one the proxy in front sets (Caddy sets it to the client's address and drops what an untrusted client sent), and for its peer's address when the header is absent; a last entry that is not an address is refused with 400; its port is published on 127.0.0.1:8643 alone, where the bundle's Caddy on the host's network reaches it
   from: p1#5
+  history:
+  - at: "2026-12-13T13:24:21Z"
+    field: text
+    was: |-
+      the lookup answers for the last X-Forwarded-For entry, the one the proxy in front sets (Caddy sets it to the client's address and drops what an untrusted client sent), and for its peer's address when the header is absent; a last entry that is not an address is refused with 400; its port is published nowhere but to that proxy
+    why: The owner accepted p2#3 as built on 2026-12-13.
+    from: p2#3
 - id: 13
   grade: ASSUMED
   text: |-
@@ -116,8 +130,15 @@ decisions:
 - id: 14
   grade: ASSUMED
   text: |-
-    /where answers 200 with estimated null until a database is held; with one, estimated always carries source ("DB-IP Lite YYYY-MM") and each of country, region, city and timezone is a string or null when unknown (no record, or a record without it); accept_language is the header verbatim, empty when absent; every answer carries Cache-Control: no-store; another path is 404, another method 405
+    /where answers 200 with estimated null until a database is held; with one, estimated always carries source ("DB-IP Lite YYYY-MM") and each of country, region, city and timezone is a string or null when unknown (no record, or a record without it); accept_language is the header verbatim, empty when absent; every answer, a refusal included, carries Cache-Control: no-store, which privacy-check's Caddy also sets on /where; another path is 404, another method 405
   from: p1#7
+  history:
+  - at: "2026-12-13T13:24:21Z"
+    field: text
+    was: |-
+      /where answers 200 with estimated null until a database is held; with one, estimated always carries source ("DB-IP Lite YYYY-MM") and each of country, region, city and timezone is a string or null when unknown (no record, or a record without it); accept_language is the header verbatim, empty when absent; every answer carries Cache-Control: no-store; another path is 404, another method 405
+    why: The owner accepted p2#16 as built on 2026-12-13.
+    from: p2#16
 - id: 15
   grade: ASSUMED
   text: |-
@@ -131,8 +152,15 @@ decisions:
 - id: 17
   grade: ASSUMED
   text: |-
-    the geoip fetch goes through HTTPS_PROXY when the operator sets one, and refuses a file unpacking to more than 1 GiB or taking more than 10 minutes
+    the geoip fetch goes through HTTPS_PROXY when the operator sets one, which privacy-check sets from its geoip_proxy parameter (empty by default, the fetch direct), and refuses a file unpacking to more than 1 GiB or taking more than 10 minutes
   from: p1#15
+  history:
+  - at: "2026-12-13T13:24:21Z"
+    field: text
+    was: |-
+      the geoip fetch goes through HTTPS_PROXY when the operator sets one, and refuses a file unpacking to more than 1 GiB or taking more than 10 minutes
+    why: The owner accepted p2#21 as built on 2026-12-13.
+    from: p2#21
 - id: 18
   grade: ASSUMED
   text: |-
@@ -148,6 +176,51 @@ decisions:
   text: |-
     the estimate reads /usr/share/zoneinfo/zone1970.tab from the image's floating distroless base, current with the weekly rebuild; the program does not start without it
   from: p1#18
+- id: 21
+  grade: ASSUMED
+  text: |-
+    the bundle's Caddy runs on the host's network, binding 443/tcp on every address of both families, as root holding only NET_BIND_SERVICE, so it sees each request's own address; geoip stays on the project's network
+  from: p2#2
+- id: 22
+  grade: ASSUMED
+  text: |-
+    Caddy takes the three names' certificates from Let's Encrypt over TLS-ALPN-01 on 443, never port 80, and serves HTTP/1.1 and HTTP/2 only; a tls parameter (letsencrypt, the default, or internal, Caddy's own CA, for a test machine) picks the issuer
+  from: p2#4
+- id: 23
+  grade: ASSUMED
+  text: |-
+    a geoip_url parameter, default https://download.db-ip.com/free/, is passed to geoip as GEOIP_URL
+  from: p2#5
+- id: 24
+  grade: ASSUMED
+  text: |-
+    the bundle is healthy while geoip's own check passes and Caddy answers the page's name and v4's /where over TLS on loopback; v6's name is never awaited
+  from: p2#7
+- id: 25
+  grade: ASSUMED
+  text: |-
+    backups leave the geoip volume out (consistency exclude) and keep Caddy's certificates
+  from: p2#8
+- id: 26
+  grade: ASSUMED
+  text: |-
+    the page compares clocks as dotdash spec 0010 row 4 does, reading each zone's offset from Intl.DateTimeFormat's longOffset at now and every hour of the next 365 days; a zone the browser's Intl does not know is unknown
+  from: p2#10
+- id: 27
+  grade: ASSUMED
+  text: |-
+    an answer from v4.<name> or v6.<name> whose family is not the name's is shown as that name's family not observed, with the reason that its DNS holds more than one family
+  from: p2#13
+- id: 28
+  grade: ASSUMED
+  text: |-
+    a family is not observed when its /where gives no answer the page reads: no answer within 10 s, a status other than 2xx, a where other than 1, or an answer over the other family; the page names the reason
+  from: p2#17
+- id: 29
+  grade: ASSUMED
+  text: |-
+    privacy-check needs morzer 0.18.0 or later (compatibility.min_manager_version), for requirements.ports by address
+  from: p2#18
 declined:
 - from: p1#10
   at: "2026-12-13T03:41:33Z"
