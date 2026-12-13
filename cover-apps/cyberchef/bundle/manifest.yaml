@@ -1,0 +1,48 @@
+api_version: selfhost/v1alpha1
+kind: application-release
+metadata:
+  name: cyberchef
+  version: 0.0.0
+  description: CyberChef as published, a data toolkit that runs in the visitor's browser, served behind the site of the machine it runs on
+  vendor: morzecrew
+  release_notes: RELEASE.md
+providers:
+  runtime: {name: compose}
+  health: {name: http}
+runtimes:
+  compose:
+    files:
+      - compose/compose.yaml
+    options:
+      project: cyberchef
+# Nothing to restore: CyberChef keeps nothing on the machine. Without this, a
+# backup that captures no product data is refused, the one before an update
+# included.
+backup:
+  data: none
+compatibility:
+  # 0.20.0 takes backup.data none.
+  min_manager_version: "0.20.0"
+  # The image below is upstream's, pinned here and moved by Renovate, never by
+  # bundle-ci's pin.sh: this is what a release declares. It serves files and
+  # keeps nothing, so any release starts where another ran.
+  rollback_safe: true
+  database: none
+requirements:
+  architectures: [amd64, arm64]
+  tools:
+    docker: ">=28.0.0"
+    compose: ">=2.35.0"
+  memory: 32MiB
+  disk: 512MiB
+parameters:
+  network:
+    type: string
+    default: dotdash-relay_edge
+    description: "The Docker network of the site in front, which reaches this app as http://cyberchef:8080: dotdash-relay_edge on a relay, dotdash_edge on a server. It must exist before this app is applied"
+    services: []
+images:
+  app: ghcr.io/gchq/cyberchef:11.7.0@sha256:a9a35401a497fa2319d920e06b9e9bfeecb19b99fc9331ce21a5eefc61256c87
+health:
+  checks:
+    - {name: app, type: command, command: ["hooks/healthy"], timeout: 30s, start_period: 60s}

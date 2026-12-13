@@ -1,0 +1,36 @@
+# CyberChef as published, one container, on the network of the site in front
+# of it and no other: it publishes no port, and only that site reaches it, as
+# http://cyberchef:8080. Strangers get the app, which runs in their browser:
+# upstream's nginx serves its files and takes nothing from a visitor, and
+# nothing on the machine changes when one uses it.
+services:
+  app:
+    image: ${CYBERCHEF_IMAGE_APP:?set by morzer}
+    restart: unless-stopped
+    # As published, rootless: nginx runs as the image's user, 101, and writes
+    # its pid and temporary files to /tmp alone.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 32m
+    pids_limit: 128
+    tmpfs:
+      - /tmp:size=8m
+    networks:
+      site:
+        aliases: [cyberchef]
+    healthcheck:
+      # By address: nginx listens on IPv4 alone, as upstream's entrypoint
+      # cannot add IPv6 to a read-only configuration, and busybox's wget
+      # tries localhost's ::1 alone.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+
+networks:
+  site:
+    name: ${CYBERCHEF_PARAM_NETWORK:-dotdash-relay_edge}
+    external: true
