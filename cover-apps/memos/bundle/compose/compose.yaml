@@ -1,0 +1,48 @@
+# Memos as published, one container, on the network of the site in front of
+# it and no other: it publishes no port, and only that site reaches it, as
+# http://memos:5230. Strangers get its sign-in page: config/instance.json,
+# which Memos applies as it starts, before it serves, makes the account admin
+# from the admin_password secret, turns registration off, keeps every memo
+# from strangers and attachments on the machine.
+services:
+  app:
+    image: ${MEMOS_IMAGE_APP:?set by morzer}
+    restart: unless-stopped
+    # The user upstream's entrypoint drops to, which owns the image's data
+    # directory: started as root, it needs capabilities to drop to it.
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    pids_limit: 128
+    environment:
+      GODEBUG: multipathtcp=0
+    secrets: [admin_password]
+    volumes:
+      - data:/var/opt/memos
+      - ${MEMOS_RELEASE_DIR:?set by morzer}/config:/etc/memos/config:ro
+    tmpfs:
+      - /tmp:size=16m
+    networks:
+      site:
+        aliases: [memos]
+    healthcheck:
+      # The image's busybox wget asks Memos for /healthz.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5230/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+
+volumes:
+  data: {}
+
+secrets:
+  admin_password: {file: "${MEMOS_SECRETS_DIR:?set by morzer}/admin_password"}
+
+networks:
+  site:
+    name: ${MEMOS_PARAM_NETWORK:-dotdash-relay_edge}
+    external: true

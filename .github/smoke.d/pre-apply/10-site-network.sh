@@ -8,7 +8,7 @@ set -euo pipefail
 . /rig/smoke-lib.sh
 internal=()
 case "${SMOKE_PROJECT}" in
-cyberchef | dufs) internal=(--internal) ;;
+cyberchef | memos | dufs) internal=(--internal) ;;
 esac
 for network in dotdash_edge dotdash-relay_edge; do
 	docker network inspect "${network}" >/dev/null 2>&1 || docker network create ${internal[@]+"${internal[@]}"} "${network}" >/dev/null

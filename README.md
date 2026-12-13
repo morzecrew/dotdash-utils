@@ -25,6 +25,7 @@ a stranger can reach and what it calls out to.
 | [registry](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/registry/) | a private container registry: an empty page, and a password prompt at `/v2/` |
 | [gotify](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/gotify/) | a push-notification server's login page, its one account never upstream's default |
 | [cyberchef](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/cyberchef/) | a data toolkit that works for anyone, in their browser, with no account |
+| [memos](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/memos/) | a private note-taking app's sign-in page, its one account made before it serves |
 | [dufs](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/dufs/) | a file server's password prompt at every path, its files read-only behind it |
 
 Use more than one across your machines, so no one app names them all: one

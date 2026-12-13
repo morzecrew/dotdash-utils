@@ -9,7 +9,7 @@ on:
   workflow_call:
     inputs:
       bundle:
-        description: "The bundle: vaultwarden, uptime-kuma, beszel, registry, gotify, cyberchef, dufs, acme-dns, sync-proxy or privacy-check"
+        description: "The bundle: vaultwarden, uptime-kuma, beszel, registry, gotify, cyberchef, memos, dufs, acme-dns, sync-proxy or privacy-check"
         type: string
         required: true
       version:
@@ -91,6 +91,7 @@ jobs:
         "registry": "",
         "gotify": "admin_password",
         "cyberchef": "",
+        "memos": "admin_password",
         "dufs": "",
         "acme-dns": "",
         "sync-proxy": "",
@@ -104,6 +105,7 @@ jobs:
         "registry": "--set image=team/api:1.4.2",
         "gotify": "",
         "cyberchef": "",
+        "memos": "",
         "dufs": "",
         "acme-dns": "--domain auth.rig.invalid --set address=127.0.0.1 --set nameserver=ns.rig.invalid --set api_tls=none",
         "sync-proxy": "--set destinations=example.com,localhost",
