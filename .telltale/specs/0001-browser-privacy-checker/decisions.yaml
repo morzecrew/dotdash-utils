@@ -1,0 +1,66 @@
+# telltale: the graded decision rows of spec 0001. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 1
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    A new utility bundle privacy-check under utils/privacy-check/bundle/, installed on any machine with a domain of its own; it holds no dotdash secret, subscription, device credential or manager credential, and needs no dotdash account to use.
+  paths:
+  - "utils/privacy-check/**"
+- id: 2
+  grade: ASSUMED
+  text: |-
+    Three names: the page's (A and AAAA), v4.<name> with only an A record and v6.<name> with only an AAAA record. Each of v4 and v6 answers GET /where, with CORS for the page's origin only, as {"where": 1, "address", "family", "accept_language", "estimated": {"country", "region", "city", "timezone", "source"}}; a family that does not answer is shown as not observed, never as absent or blocked.
+  paths:
+  - "utils/privacy-check/**"
+- id: 3
+  grade: LOCKED
+  text: |-
+    The page sends nothing it reads in the browser (timezone, UTC offset, languages, permission states, WebRTC candidates) to any server: its only requests are its own assets and the two GET /where, which carry no query and no body.
+  paths:
+  - "utils/privacy-check/**"
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The page is first-party HTML, CSS and JavaScript only, served with Content-Security-Policy default-src 'self'; connect-src 'self' https://v4.<name> https://v6.<name>, no cookies, no analytics and no third-party request.
+  paths:
+  - "utils/privacy-check/**"
+- id: 5
+  grade: LOCKED
+  text: |-
+    Nothing is kept: Caddy's access log is off for every name, the lookup logs nothing per request, and no result is stored; the bundle's docs name what still sees connections (the hosting network, certificate transparency for the names).
+  paths:
+  - "utils/privacy-check/**"
+- id: 6
+  grade: OPEN
+  text: Where the GeoIP lookup runs.
+  options:
+  - |-
+    A: a small Go service in platform-images reading the MMDB (oschwald/maxminddb-golang) behind the bundle's Caddy: one new image, plain code, unit-testable with a built MMDB
+  - |-
+    B: a Caddy build with a GeoIP module whose placeholders the Caddyfile renders as JSON: no service, but a third-party module, and the timezone estimate (row 8) can't be done in a Caddyfile
+  lean: A
+- id: 7
+  grade: OPEN
+  text: "How DB-IP's IP to City Lite database reaches the machine, monthly."
+  options:
+  - |-
+    A: the lookup service downloads the month's file from download.db-ip.com at start and monthly, opens it before taking it, and keeps the last good one in a volume: the machine calls out monthly
+  - |-
+    B: the image carries the database, rebuilt monthly by CI, which moves the bundle's pin and makes a release every month
+  lean: A
+- id: 8
+  grade: ASSUMED
+  text: |-
+    The estimated timezone: DB-IP Lite records have no timezone, so it is the zone in tzdata's zone1970.tab for the record's country whose coordinates lie nearest the record's, the country's only zone when it has one, and unknown with neither coordinates nor a single zone. Every estimate is labelled estimated with the database's month.
+- id: 9
+  grade: ASSUMED
+  text: |-
+    WebRTC is checked only after the user asks, gathering local candidates with no STUN or TURN server; the Geolocation permission's state is read through the Permissions API, and the page never asks for a position.
+- id: 10
+  grade: ASSUMED
+  text: |-
+    The page shows DB-IP's attribution with a link to db-ip.com, as CC BY 4.0 requires.
