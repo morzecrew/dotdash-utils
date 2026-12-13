@@ -24,6 +24,7 @@ a stranger can reach and what it calls out to.
 | [beszel](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/beszel/) | a server-monitoring login page; the account is made at the first start, never offered to a visitor |
 | [registry](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/registry/) | a private container registry: an empty page, and a password prompt at `/v2/` |
 | [gotify](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/gotify/) | a push-notification server's login page, its one account never upstream's default |
+| [cyberchef](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/cyberchef/) | a data toolkit that works for anyone, in their browser, with no account |
 
 Use more than one across your machines, so no one app names them all: one
 on the relays devices enter by, another on the relays behind them, another
@@ -32,7 +33,8 @@ on the servers. Every app keeps these rules:
 - **Upstream's image as published**, and its defaults, except what closes a
   first-run page, signups, update checks and outbound calls.
 - **No first-run page is ever public.**
-- **Its data is on a volume**, so the backup before an update holds it.
+- **Its data is on a volume**, so the backup before an update holds it; an
+  app that runs in the visitor's browser keeps none.
 - **On the site's Docker network alone**, with no published port, read-only,
   with no capabilities.
 
@@ -47,8 +49,8 @@ on the servers. Every app keeps these rules:
 ## Installing one
 
 Every bundle needs morzer 0.17.1 or later, sync-proxy and privacy-check
-0.18.0, and a cover app needs dotdash 0.16.0 or later in front of it, or
-dotdash-relay 0.29 or later (0.16.0 to 0.28 with `own-site`), whose site
+0.18.0, cyberchef 0.20.0, and a cover app needs dotdash 0.16.0 or later in
+front of it, or dotdash-relay 0.29 or later (0.16.0 to 0.28 with `own-site`), whose site
 creates the network the app joins. Each bundle's page has its own steps; they all start with:
 
 ```sh

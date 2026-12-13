@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **cyberchef**: a new cover app, GCHQ's CyberChef as published, a data toolkit that works for anyone in their browser, with no account. Nothing a visitor does reaches the machine, which keeps nothing; it needs morzer 0.20.0 or later.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added

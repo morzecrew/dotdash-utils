@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# The app's container reports healthy: its check asks nginx for /.
+set -euo pipefail
+project=${CYBERCHEF_COMPOSE_PROJECT:-cyberchef}
+health=$(docker compose -p "$project" ps --format '{{.Service}}={{.Health}}' | sed -n 's/^app=//p')
+[ "$health" = healthy ] || { echo "CyberChef is not healthy: ${health:-not running}" >&2; exit 1; }
+echo "CyberChef is up"

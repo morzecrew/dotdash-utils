@@ -15,7 +15,7 @@ dotdash or on a machine of its own:
 ## What every machine needs
 
 Docker ≥ 28 with Compose ≥ 2.35, `sops`, `age`, and morzer ≥ 0.17.1 (0.18.0
-for sync-proxy and privacy-check), as on
+for sync-proxy and privacy-check, 0.20.0 for cyberchef), as on
 [every dotdash machine](https://morzecrew.github.io/dotdash/latest/#what-every-machine-needs).
 A cover app also needs dotdash 0.16.0 or later in front of it, or
 dotdash-relay 0.29 or later (0.16.0 to 0.28 with the `own-site` profile): its

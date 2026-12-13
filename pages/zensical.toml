@@ -17,6 +17,7 @@ nav = [
         "cover-apps/beszel.md",
         "cover-apps/registry.md",
         "cover-apps/gotify.md",
+        "cover-apps/cyberchef.md",
     ] },
     { "Utilities" = [
         "utils/acme-dns.md",
