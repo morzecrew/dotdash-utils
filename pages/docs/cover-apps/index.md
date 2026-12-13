@@ -14,6 +14,7 @@ is every other install of that app on the internet.
 | [registry](registry.md) | a private container registry: an empty page, and a password prompt at `/v2/` | 64 MiB |
 | [gotify](gotify.md) | a push-notification server's login page, its one account never upstream's default | 64 MiB |
 | [cyberchef](cyberchef.md) | a data toolkit that works for anyone, in their browser, with no account | 32 MiB |
+| [memos](memos.md) | a private note-taking app's sign-in page, its one account made before it serves | 64 MiB |
 | [dufs](dufs.md) | a file server's password prompt at every path, its files read-only behind it | 32 MiB |
 
 ## Which app where
@@ -21,7 +22,7 @@ is every other install of that app on the internet.
 Use more than one across your machines, so no one app names them all.
 Relays meet probes first:
 
-- vaultwarden or beszel on the relays devices enter by;
+- vaultwarden, beszel or memos on the relays devices enter by;
 - registry, gotify or dufs on the relays behind them;
 - uptime-kuma on the servers;
 - cyberchef anywhere, a public tool among the login pages.

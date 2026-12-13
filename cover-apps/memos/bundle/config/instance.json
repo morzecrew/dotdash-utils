@@ -1,0 +1,13 @@
+{
+  "instanceSettings": [
+    {"name": "instance/settings/ACCESS", "accessSetting": {"accessMode": "INSTANCE_ACCESS_MODE_PRIVATE"}},
+    {"name": "instance/settings/GENERAL", "generalSetting": {"disallowUserRegistration": true}},
+    {"name": "instance/settings/STORAGE", "storageSetting": {"storages": [{"id": "local", "name": "Local", "type": "LOCAL"}], "defaultStorageId": "local"}}
+  ],
+  "users": [
+    {"name": "users/admin", "username": "admin", "role": "ADMIN", "password": "${file:/run/secrets/admin_password}"}
+  ],
+  "lifecycle": [
+    {"resource": "users/admin", "preventDestroy": true, "writeOnlyVersion": 1}
+  ]
+}

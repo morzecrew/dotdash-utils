@@ -14,13 +14,14 @@ address() {
 	sudo docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$1"
 }
 
-# refused <url>...: every write a stranger tries on each is refused, 4xx.
+# refused <url>...: every write a stranger tries on each is refused, 4xx, or
+# 501 where the server has no such method there.
 refused() {
 	local url method code
 	for url in "$@"; do
 		for method in PUT POST DELETE PATCH; do
 			code=$(curl --noproxy '*' -sS -o /dev/null -w '%{http_code}' -X "${method}" --data smoke "${url}")
-			[ "${code}" -ge 400 ] && [ "${code}" -lt 500 ] || die "${method} ${url} answers ${code}"
+			[ "${code}" -ge 400 ] && [ "${code}" -lt 500 ] || [ "${code}" = 501 ] || die "${method} ${url} answers ${code}"
 		done
 	done
 }
