@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-13
+
 ### Added
 
 - **cyberchef**: a new cover app, GCHQ's CyberChef as published, a data toolkit that works for anyone in their browser, with no account. Nothing a visitor does reaches the machine, which keeps nothing; it needs morzer 0.20.0 or later.
@@ -87,7 +89,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **acme-dns**: an acme-dns server for the DNS-01 checks of dotdash's wildcard certificates, taking new registrations only while `registration` is on. An install of `dotdash-acme-dns` moves here with its registrations, once it trusts this repository's key.
 
-[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/morzecrew/dotdash-utils/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.3.1...v0.4.0
