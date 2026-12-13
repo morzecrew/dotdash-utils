@@ -1,0 +1,193 @@
+# telltale: the log of phase 1 of spec 0002: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 2
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-13T20:07:27Z"
+  plan: |-
+    P1 CyberChef, with the shared admission checks of 5.1.
+    Files (dotdash-utils):
+    - cover-apps/cyberchef/bundle/{manifest.yaml,compose/compose.yaml,hooks/healthy,RELEASE.md,VERSION}, cover-apps/cyberchef/README.md: the bundle; image ghcr.io/gchq/cyberchef:11.7.0@digest (row 2), one container on the site network with alias cyberchef, no port, read_only, cap_drop ALL, no-new-privileges, mem_limit 32m, pids_limit, tmpfs /tmp for nginx's pid and temp paths (rows 3, 5). No volume, no secret (row 5).
+    - .github/smoke.d/admission.bash (new, sourced): the 5.1 checks the later phases reuse: hardening from docker inspect (row 3), the one network internal (row 4), memory.peak under memory.max and oom_kill 0 from the container's cgroup (row 4), and a headless browser on the site network that runs a page's workflow and fails on any requested host but the app's (row 5).
+    - .github/smoke.d/80-cyberchef.sh: stranger's view at the container's address (the page, PUT/POST/DELETE refused), a SHA2 transform in the browser, then the admission checks (rows 4, 5).
+    - .github/smoke.d/pre-apply/10-site-network.sh: the site network created internal for the apps this spec adds (row 4).
+    - .github/workflows/{pr,main,_bundle,_main,_release,release}.yml: cyberchef in the bundle lists.
+    - renovate.json: the manifest regex already covers cover-apps/*/bundle/manifest.yaml (row 2); no change unless a check shows otherwise.
+    - README.md, pages/docs/cover-apps/{cyberchef.md,index.md}, pages/zensical.toml, CHANGELOG.md (row 10).
+    Files (dotdash, feat/cover-apps-five): images/manager core/roster.py COVER_APPS, core/cover.py URLS (no DOMAIN), web api.ts COVER_APPS, i18n en.ts looks, schema.d.ts, tests/test_cover_follow.py install/swap/uninstall, e2e radio count, CHANGELOG (row 9).
+    Decisions the spec does not settle (each with a lean forced by the code, none open-ended):
+    1. The headless browser: chromedp/headless-shell pinned by tag and digest, driven over Chrome's CDP pipe from bash, with Chrome's NetLog for every host asked; over a Playwright image (about 1 GB and an npm install) or node plus a CDP script (two images).
+    2. A bundle with no volume: morzer refuses a backup that captured nothing, so the static apps declare backup.data none, which needs min_manager_version 0.20.0.
+    3. arm64 (section 6): bundle-ci's rig installs amd64 tools alone, so the smoke runs on amd64 as the five existing apps' do; arm64 rests on the image index and the manifest's architectures.
+    4. Row 9 says a dotdash PR per app; the brief asks one PR with a commit per app.
+    5. Only the new apps' smoke gets an internal site network; the five existing apps keep theirs.
+- n: 2
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-13T20:07:39Z"
+  attempt: 1
+  claim: |-
+    row 5 asks for a headless browser in the smoke but names none, and the rig has no browser, node or websocket client
+  evidence: "../bundle-ci@8428aa3:scripts/rig.sh:30-33"
+  action: departed
+  proposal: |-
+    ASSUMED: the browser apps' smoke runs chromedp/headless-shell, pinned by tag and digest in .github/smoke.d/admission.bash, on the site network, driven over Chrome's --remote-debugging-pipe from bash, and reads every URL the page asked from Chrome's NetLog
+  options:
+  - |-
+    Playwright's image: about 1 GB, and its npm package needs an install with network
+  - "node:alpine plus a CDP script over WebSocket: two images to pin"
+  lean: headless-shell over the CDP pipe
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-13T20:07:39Z"
+  attempt: 1
+  claim: |-
+    a bundle with no volume and no backup hook has every backup refused, the one before an update included, unless it declares backup.data none, which morzer takes from 0.20.0
+  evidence: "../morzer@37158516:internal/adapters/backup/hookbackup/backup.go:411-416"
+  action: decided
+  proposal: |-
+    ASSUMED: CyberChef, Excalidraw and OmniTools declare backup.data none and min_manager_version 0.20.0
+  options:
+  - "a token volume to back up: data that is not data"
+  - |-
+    min 0.16.0 with no backup declaration: every update refused until --skip-backup
+  lean: backup.data none, min 0.20.0
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T20:07:39Z"
+  attempt: 1
+  claim: |-
+    section 6 asks for each smoke on amd64 and arm64, but bundle-ci's tools.sh installs linux amd64 binaries on any Linux runner, and the workflows run one runner label
+  evidence: "../bundle-ci@8428aa3:scripts/tools.sh:36-39"
+  action: decided
+  proposal: |-
+    ASSUMED: each new app's smoke runs on linux/amd64 in bundle-ci, as the five existing apps' do; arm64 rests on the image index carrying linux/arm64 and the manifest's architectures, until bundle-ci's rig installs tools per architecture
+  options:
+  - |-
+    a bundle-ci PR making tools.sh pick the runner's architecture, and an ubuntu-24.04-arm leg in pr.yml: a change to bundle-ci and double the smoke time for every bundle
+  lean: amd64 smoke alone, arm64 by the image index
+- n: 5
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-13T20:07:39Z"
+  attempt: 1
+  claim: |-
+    row 9 has a dotdash PR per app; the brief for this build asks one dotdash PR, feat/cover-apps-five, with a commit per app as each phase lands
+  evidence: ".telltale/specs/0002-five-more-cover-apps/decisions.yaml:60-63"
+  action: departed
+  proposal: |-
+    ASSUMED: one dotdash PR adds the five apps to the manager's cover catalog, a commit per app, each with its install, swap and uninstall tests
+  options:
+  - "a PR per app: five reviews of the same three lines"
+  lean: one PR, a commit per app
+- n: 6
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-13T20:15:07Z"
+  attempt: 1
+  claim: |-
+    upstream's nginx config starts a worker per CPU, about 0.7 MiB each, so CyberChef's memory grows with the machine's CPUs: 3 MiB idle on one, 13 MiB on 16, and the 32m cap holds to about 32 CPUs
+  evidence: pages/docs/cover-apps/cyberchef.md:20-23
+  action: departed
+  proposal: |-
+    ASSUMED: the static apps keep upstream's worker_processes auto and mem_limit 32m; their docs say the cap holds to about 32 CPUs
+  options:
+  - |-
+    mount a config with fewer workers: changes upstream's defaults, which the README's rules keep
+  - |-
+    mem_limit 64m for every host: twice the cap for the hosts dotdash runs on, one to four CPUs
+  lean: "keep upstream's config and 32m, documented"
+- n: 7
+  at: "2026-12-13T20:15:07Z"
+  note: |-
+    CyberChef's healthcheck asks 127.0.0.1, not localhost: upstream's entrypoint cannot add an IPv6 listen to a read-only config, and busybox wget tries localhost's ::1 alone (the first rig install went unhealthy on it).
+- n: 8
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-13T20:23:48Z"
+  attempt: 1
+  claim: |-
+    section 6 raises an app whose smoke peak sits near its cap a tier, but neither it nor row 4 says how near is near
+  evidence: ".github/smoke.d/admission.bash:110-111"
+  action: departed
+  proposal: |-
+    ASSUMED: admit fails an app whose cgroup memory.peak after its workflow exceeds three quarters of its mem_limit, which then goes up a tier
+  options:
+  - |-
+    peak strictly under the cap, as row 4 reads alone: a peak at 31 of 32 MiB passes
+  - "a fixed headroom in MiB: unfair between a 32m and a 128m tier"
+  lean: three quarters of the cap
+- n: 9
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-13T20:23:48Z"
+  attempt: 1
+  claim: |-
+    row 5's browser must ask no host but the site's, but the rig runs no site in front: the browser opens the app at its alias on the site's network, and only that alias may be asked
+  evidence: ".github/smoke.d/admission.bash:28-33"
+  action: departed
+  proposal: |-
+    ASSUMED: in the smoke, the app's alias on the site's network stands for the site; the browser fails the app on any other host its NetLog shows
+  options:
+  - "run a Caddy in front in the rig: a stand-in site for one host name"
+  lean: the alias stands for the site
+- n: 10
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-13T20:23:48Z"
+  attempt: 1
+  claim: |-
+    row 4 has each new app's workflow on a site network created internal, but the five existing apps' smoke shares the network hook and some reach out (uptime-kuma's monitor)
+  evidence: ".github/smoke.d/pre-apply/10-site-network.sh:9-12"
+  action: departed
+  proposal: |-
+    ASSUMED: pre-apply/10-site-network.sh creates the site network internal for the apps admitted under this spec alone, by name
+  options:
+  - |-
+    internal for every app: changes the five existing apps' smoke, out of scope
+  lean: the new apps alone, by name
+- n: 11
+  at: "2026-12-13T20:23:56Z"
+  note: |-
+    Deliberately kept: the shared rule 'its data is on a volume' now says an app that runs in the visitor's browser keeps none (README, cover index), as row 5 gives those apps no volume. The browser image in admission.bash is pinned by tag and digest outside Renovate's manifest pattern: a test tool, moved by hand. Wiring the spec does not list but needs: the six workflows' bundle lists, docs index and nav, and the manager's web list, i18n line, API types and e2e radio counts. The smoke also checks a stranger's write left no file and the container is not privileged. The manager offers cyberchef with no morzer check: every host it follows runs dotdash's server or relay, which need morzer 0.24.0 (bundles/server/manifest.yaml:64 in dotdash), above cyberchef's 0.20.0.
+- n: 12
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-13T20:23:56Z"
+  attempt: 1
+  claim: |-
+    cyberchef runs ghcr.io/gchq/cyberchef:11.7.0 by its index digest, unpatched, which Renovate's manifest regex matches; the rig installed it as morzer pulls it
+  evidence: "`bash rig-smoke.sh utils-0002 cyberchef` cyberchef 0.0.0-rig.1 applied"
+  action: decided
+- n: 13
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-13T20:23:56Z"
+  attempt: 1
+  claim: |-
+    cyberchef's one container sits on the site network alone as cyberchef, no port, read-only, cap_drop ALL, no-new-privileges, mem_limit and pids_limit; nginx is not Go, so no GODEBUG; admit checks each from docker inspect
+  evidence: |-
+    `bash /rig/smoke.d/80-cyberchef.sh` admitted: at most 22 MiB of 32, on dotdash-relay_edge alone, which reaches out nowhere
+  action: decided
+- n: 14
+  at: "2026-12-13T20:24:06Z"
+  note: |-
+    Bundle values the spec leaves to the existing five's pattern: rollback_safe true and database none (nothing kept), pids_limit 128 and requirements memory as the cap, as registry and gotify have; tmpfs /tmp 8m for nginx's pid and temp files; disk 512MiB for a 222 MB image. The cover index's 'which app where' gains a line for cyberchef, a public tool among the login pages, as row 10's page set has one per app.
+- n: 15
+  at: "2026-12-13T20:24:06Z"
+  review: |-
+    16 findings: 3 fixed (peak margin, Go GODEBUG in admit, 4xx only), 6 logged (p1#8-11 and notes p1#11, p1#14), 7 already logged (p1#2-6)
