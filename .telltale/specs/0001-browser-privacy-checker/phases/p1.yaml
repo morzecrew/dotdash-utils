@@ -1,0 +1,317 @@
+# telltale: the log of phase 1 of spec 0001: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 1
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-13T02:52:10Z"
+  plan: |-
+    Files, all in platform-images (../pi-geoip) but the phase log:
+    - images/geoip/src/main.go: settings GEOIP_PORT and GEOIP_URL, startup summary, GET /where, healthcheck (row 6 A: a Go service on oschwald/maxminddb-golang v2; row 2: the JSON shape; row 5: no log per request, net/http's ErrorLog discarded).
+    - images/geoip/src/geo.go: the held database swapped under a lock, the monthly fetch (row 7 A), the zone1970.tab estimate (row 8).
+    - images/geoip/src/*_test.go: an MMDB writer in test code; §6's cases (both families, no record, several zones, one zone, no coordinates), the fetch (this month, last month on a 404 with nothing held, a bad file refused and the last good kept), and no log line per request (row 5).
+    - images/geoip/src/testdata/fixture.mmdb: tiny, documentation ranges, written by the test with -update and checked against it; smoke.sh serves it to the image.
+    - images/geoip/src/go.mod, go.sum: maxminddb-golang/v2, shared/go through replace.
+    - images/geoip/Dockerfile: golang alpine build running go test, distroless static nonroot, /var/lib/geoip owned by 65532 for the volume.
+    - images/geoip/README.md: contract, settings, DB-IP's CC BY 4.0 attribution (row 10 is the page's; the image says what it owes), the monthly call out.
+    - images/geoip/smoke.sh: image shape, refusals, fetch from loopback, estimates, last good kept across a restart, no log per request (row 5), healthcheck, SIGTERM.
+    - docker-bake.hcl, cleanup-images.yaml, README.md, images/README.md: the admission touchpoints (pi Spec 0001 rows 1-3, 25).
+    Decisions the spec does not settle:
+    1. Image name geoip (a public package name).
+    2. The client's address: the last X-Forwarded-For entry the proxy in front sets, else the peer; the port is published nowhere. LOAD-BEARING (contract with P2's Caddy).
+    3. CORS: the bundle's Caddy adds Access-Control-Allow-Origin (P2), the lookup sets none.
+    4. Response details: estimated null until a database is held; a field the record lacks is null; Cache-Control no-store; accept_language empty when the request had none.
+    5. Fetch details: GEOIP_URL base (default https://download.db-ip.com/free/), file dbip-city-lite-YYYY-MM.mmdb.gz; the month from the file name, not build_epoch; last month when this one 404s and nothing is held; taken only after it opens as DBIP-City-Lite and passes Verify; retries from 1 min doubling to 1 h; kept in /var/lib/geoip.
+    6. Admission under platform-images Spec 0001 row 25: neither route, the owner's call by this PR.
+    One load-bearing (2); the rest are reversible before P2 consumes them. Gate not tripped.
+- n: 2
+  decision: 6
+  grade: OPEN
+  class: spec-gap
+  at: "2026-12-13T02:52:17Z"
+  attempt: 1
+  claim: |-
+    the lookup is a Go service in a new platform-images image, geoip, reading the MMDB with oschwald/maxminddb-golang v2 behind the bundle's Caddy, as the repository already builds its own Go programs into distroless images
+  evidence: "../pi-geoip@5f33a40:images/proxy-warm/Dockerfile:1-24"
+  action: decided
+  proposal: |-
+    ASSUMED: the GeoIP lookup is platform-images' geoip image, a Go program on oschwald/maxminddb-golang v2 answering GET /where behind the bundle's Caddy
+  options:
+  - |-
+    A: a Go service in platform-images on maxminddb-golang: one new image, unit-testable with an MMDB built in the test
+  - |-
+    B: a Caddy build with a GeoIP module: no service, but a third-party module, and row 8's timezone estimate cannot be done in a Caddyfile
+  lean: |-
+    A: a Go service in platform-images on maxminddb-golang: one new image, unit-testable with an MMDB built in the test
+- n: 3
+  decision: 7
+  grade: OPEN
+  class: discovery
+  at: "2026-12-13T02:52:32Z"
+  attempt: 1
+  claim: |-
+    the month's file is published at download.db-ip.com/free/dbip-city-lite-YYYY-MM.mmdb.gz early on the 1st (UTC), and the next month's answers 404 until then, so the lookup fetches at start and when its file's month is past, falling back to last month only when it holds nothing
+  evidence: |-
+    `curl -sSI https://download.db-ip.com/free/dbip-city-lite-2026-12.mmdb.gz` HTTP/2 200, content-length: 59488534, last-modified: Tue, 01 Dec 2026 06:48:08 GMT; `curl -sSI https://download.db-ip.com/free/dbip-city-lite-2027-01.mmdb.gz` HTTP/2 404
+  action: decided
+  proposal: |-
+    ASSUMED: the geoip image fetches DB-IP's dbip-city-lite-YYYY-MM.mmdb.gz from GEOIP_URL (default https://download.db-ip.com/free/) at start and whenever the month (UTC) is past its file's, opens it as DBIP-City-Lite and verifies it before taking it, and keeps the last good one in a volume at /var/lib/geoip; the machine calls out once a month, retrying from 1 min doubling to 1 h until it gets one
+  options:
+  - |-
+    A: the lookup downloads the month's file at start and monthly, keeps the last good one in a volume: the machine calls out monthly
+  - |-
+    B: the image carries the database, rebuilt monthly by CI: no call out, but a bundle pin and a release every month, and a 125 MB image layer
+  lean: |-
+    A: the lookup downloads the month's file at start and monthly, keeps the last good one in a volume: the machine calls out monthly
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T02:52:50Z"
+  attempt: 1
+  claim: |-
+    the spec names no image; platform-images names a package after its directory, so the name is public from the first publish
+  evidence: "../pi-geoip@5f33a40:images/README.md:11"
+  action: decided
+  proposal: |-
+    ASSUMED: the lookup image is ghcr.io/morzecrew/geoip, images/geoip/ in platform-images, versioned by hand from 0.1.0 as this repository's own program
+  options:
+  - "geoip: short, what is inside; the /where shape is privacy-check's"
+  - "geoip-lookup: says it is a service, longer"
+  - |-
+    privacy-check-where: ties it to the bundle, a poor name if another bundle reads it
+  lean: "geoip: short, what is inside; the /where shape is privacy-check's"
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T02:52:50Z"
+  attempt: 1
+  claim: |-
+    behind the bundle's Caddy the lookup's peer is Caddy, so the client's address must come from a header; the spec does not say which
+  evidence: ".telltale/specs/0001-browser-privacy-checker/design.md:72-80"
+  action: decided
+  proposal: |-
+    ASSUMED: the lookup answers for the last X-Forwarded-For entry, the one the proxy in front sets (Caddy sets it to the client's address and drops what an untrusted client sent), and for its peer's address when the header is absent; a last entry that is not an address is refused with 400; its port is published nowhere but to that proxy
+  options:
+  - |-
+    last X-Forwarded-For entry, else the peer: Caddy's default, no bundle setting
+  - |-
+    a header named by a setting (X-Real-IP): one more setting, and the bundle must add header_up
+  - |-
+    PROXY protocol from Caddy: exact, but layer4 config in the bundle for a plain HTTP hop
+  lean: |-
+    last X-Forwarded-For entry, else the peer: Caddy's default, no bundle setting
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T02:52:50Z"
+  attempt: 1
+  claim: |-
+    row 2 wants CORS for the page's origin only on v4 and v6 but does not say whether the lookup or Caddy adds it; the page's origin is the bundle's name, which Caddy already holds
+  evidence: ".telltale/specs/0001-browser-privacy-checker/design.md:72-73"
+  action: decided
+  proposal: |-
+    ASSUMED: the bundle's Caddy adds Access-Control-Allow-Origin: https://<name> to /where on v4 and v6; the geoip image sets no CORS header and has no origin setting
+  options:
+  - "Caddy adds it: one header line in P2, no image setting"
+  - |-
+    the lookup adds it from a GEOIP_ORIGIN setting: testable in the image, a setting the bundle must keep in step with its name
+  lean: "Caddy adds it: one header line in P2, no image setting"
+- n: 7
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T02:53:04Z"
+  attempt: 1
+  claim: |-
+    row 2 gives /where's keys but not what they hold when the lookup has no database yet, the record lacks a field, or the request had no Accept-Language, nor whether a browser may cache the answer
+  evidence: ".telltale/specs/0001-browser-privacy-checker/design.md:76-82"
+  action: decided
+  proposal: |-
+    ASSUMED: /where answers 200 with estimated null until a database is held; with one, estimated always carries source ("DB-IP Lite YYYY-MM") and each of country, region, city and timezone is a string or null when unknown (no record, or a record without it); accept_language is the header verbatim, empty when absent; every answer carries Cache-Control: no-store; another path is 404, another method 405
+  options:
+  - |-
+    nulls for unknown, estimated null without a database: the page tells not observed (no answer) from no estimate (an answer)
+  - |-
+    503 until a database is held: the page would show a family that answered as not observed
+  - "empty strings for unknown: indistinguishable from a real empty name"
+  lean: |-
+    nulls for unknown, estimated null without a database: the page tells not observed (no answer) from no estimate (an answer)
+- n: 8
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-13T02:53:04Z"
+  attempt: 1
+  claim: |-
+    DB-IP's file records its build time, 2026-12-01 02:42 UTC for December's, but nothing ties that to the month in its name; a build an hour before the 1st would make a lookup that dates its file by build_epoch fetch the same file again every hour
+  evidence: |-
+    `go run . dbip-city-lite-2026-12.mmdb` (maxminddb v2, printing Metadata) DBIP-City-Lite 6 28 14026094 2026-12-01 02:42:46 +0000 UTC
+  action: decided
+  proposal: |-
+    ASSUMED: the held file's month is the one in the name it was fetched under, kept as /var/lib/geoip/dbip-city-lite-YYYY-MM.mmdb, and source reads DB-IP Lite YYYY-MM from it; build_epoch is not read
+  options:
+  - |-
+    month from the file name: what DB-IP calls it, and the fetch is keyed on it
+  - |-
+    month from build_epoch: self-contained, but can disagree with the name and loop
+  lean: |-
+    month from the file name: what DB-IP calls it, and the fetch is keyed on it
+- n: 9
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T02:53:04Z"
+  attempt: 1
+  claim: |-
+    platform-images admits an image by two routes, neither of which an image for a bundle not yet built meets, else on the owner's call; the spec puts the lookup there without recording that call
+  evidence: "../pi-geoip@5f33a40:images/README.md:272-290"
+  action: decided
+  proposal: |-
+    ASSUMED: geoip is admitted to platform-images on neither route, on the owner's call made by merging its pull request, and recorded under Admissions on record with that pull request
+  options:
+  - |-
+    an admission row citing the pull request: the owner's merge is the call, as for proxy-warm and openflux
+  - |-
+    an issue filed first: the precedent's form, one more round trip for a call the spec already made
+  lean: |-
+    an admission row citing the pull request: the owner's merge is the call, as for proxy-warm and openflux
+- n: 10
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-13T03:00:31Z"
+  attempt: 1
+  claim: |-
+    zone1970.tab lists a zone under every country it covers, the principal city's country first, so for a country with an exclave or a shared zone the nearest of its zones can be another country's: row 8's rule estimates Europe/Zurich for a Frankfurt record, where the spec's own example says Europe/Berlin; the clock is the same, the name reads as a wrong estimate
+  evidence: |-
+    `curl -s -H "X-Forwarded-For: 2a00:1450:4001::1" http://127.0.0.1:18732/where` (geoip 0.1.0 holding DB-IP Lite 2026-12) {"country":"DE","region":"Hesse","city":"Frankfurt am Main","timezone":"Europe/Zurich",...}; zone1970.tab: DE,DK,NO,SE,SJ +5230+01322 Europe/Berlin and CH,DE,LI +4723+00832 Europe/Zurich
+  action: departed
+  proposal: |-
+    ASSUMED: the estimated timezone is chosen among the record's country's own zones in zone1970.tab, those whose line lists that country first, or among every zone listing it when it is first on none: the only one when there is one, else the one nearest the record's coordinates, else unknown. Every estimate is labelled estimated with the database's month.
+  options:
+  - |-
+    own zones first: Frankfurt gives Europe/Berlin, a country first on no line still gets the zone it shares
+  - |-
+    row 8 as written: right clock, but another country's city as the name for a border or exclave case
+  - |-
+    zone.tab, one line per country and zone: deprecated by tzdata, and still lists the exclave's own zone nearest Frankfurt
+  lean: |-
+    own zones first: Frankfurt gives Europe/Berlin, a country first on no line still gets the zone it shares
+- n: 11
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-13T03:05:09Z"
+  attempt: 1
+  claim: |-
+    the lookup logs nothing per request and stores no result: the handler writes no log line, net/http's own log (which names a peer when a handler panics) is discarded, and the database is the only file it writes; a unit test fails if a request logs or the discard is removed, and the smoke test checks the image's log is unchanged by requests and names no address. Caddy's side of the row is P2's.
+  evidence: |-
+    `go -C ../pi-geoip/images/geoip/src test -count=1 -run TestNothingLogged -v ./...` --- PASS: TestNothingLogged; `bash images/geoip/smoke.sh ghcr.io/morzecrew/geoip:0.1.0` (in ../pi-geoip@57666ea) ok: nothing logged per request ... PASS
+  action: decided
+- n: 12
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-13T03:05:09Z"
+  attempt: 1
+  claim: |-
+    the lookup reads of a request only its address and Accept-Language, and ignores any query and body, so it cannot become where the page's own readings land; the page itself, which the row governs, is P2's
+  evidence: "../pi-geoip@57666ea:images/geoip/src/main.go:169-189"
+  action: decided
+- n: 13
+  at: "2026-12-13T03:05:14Z"
+  note: |-
+    Row 10 is the page's (P2). The geoip image's README states the credit DB-IP's CC BY 4.0 licence asks of whatever shows its estimates, "IP Geolocation by DB-IP" linking to db-ip.com, and says source names the month, not the credit.
+- n: 14
+  decision: 8
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-13T03:10:39Z"
+  attempt: 1
+  claim: |-
+    p1#10 is withdrawn and row 8 holds as written: taking a country's own zones first gives a wrong clock wherever the zone the country keeps is listed first under another country, e.g. a station on another country's clock (AQ is second on four lines), whereas the nearest of every zone that lists the country keeps it. The cost is a name: the zone can be named for a neighbour's city that keeps the same clock (the spec's example record is estimated Europe/Zurich, not Europe/Berlin). P2's comparison is by clock.
+  evidence: |-
+    `grep -nP "^[A-Z]{2}(,[A-Z]{2})*,AQ" /usr/share/zoneinfo/zone1970.tab` 241:NZ,AQ -3652+17446 Pacific/Auckland; 248:PG,AQ,FM -0930+14710 Pacific/Port_Moresby; 294:SA,AQ,KW,YE +2438+04643 Asia/Riyadh
+  action: decided
+- n: 15
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T03:10:39Z"
+  attempt: 1
+  claim: |-
+    the spec bounds neither the monthly fetch nor its path: the fetch honours HTTPS_PROXY and NO_PROXY (Go's default client), refuses a file that unpacks past 1 GiB, and gives up after 10 minutes
+  evidence: "../pi-geoip@04eab7a:images/geoip/src/geo.go:36-41"
+  action: decided
+  proposal: |-
+    ASSUMED: the geoip fetch goes through HTTPS_PROXY when the operator sets one, and refuses a file unpacking to more than 1 GiB or taking more than 10 minutes
+  options:
+  - |-
+    honour HTTPS_PROXY: an operator whose machine must not call DB-IP directly can send it through a proxy
+  - "always direct: one less path, but no way to route the call out"
+  lean: |-
+    honour HTTPS_PROXY: an operator whose machine must not call DB-IP directly can send it through a proxy
+- n: 16
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T03:10:39Z"
+  attempt: 1
+  claim: |-
+    the spec has no health signal for the lookup; the image has a healthcheck command that passes while /where answers 200, with or without a database
+  evidence: "../pi-geoip@04eab7a:images/geoip/src/main.go:206-219"
+  action: decided
+  proposal: |-
+    ASSUMED: geoip healthcheck passes while GET /where answers 200 on GEOIP_PORT, whether or not a database is held
+  options:
+  - |-
+    healthy without a database: the address still answers, and a fresh machine whose first fetch failed stays up
+  - |-
+    unhealthy until a database is held: a failed fetch would restart or flag a lookup that still answers the address
+  lean: |-
+    healthy without a database: the address still answers, and a fresh machine whose first fetch failed stays up
+- n: 17
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T03:10:39Z"
+  attempt: 1
+  claim: |-
+    DB-IP records carry names in ten languages and a list of subdivisions; the spec names region and city without saying which
+  evidence: |-
+    `go run . dbip-city-lite-2026-12.mmdb 8.8.8.8` (maxminddb v2) {"city":{"names":{"en":...}},...,"subdivisions":[{"names":{"en":...}}]}
+  action: decided
+  proposal: |-
+    ASSUMED: region is the record's first subdivision's English name and city its city's English name; country is the ISO 3166 code
+  options:
+  - |-
+    English names: what the page shows in one language, and the only names every record carries
+  - |-
+    the names in the browser's language: needs the page to send its language, which row 3 forbids
+  lean: |-
+    English names: what the page shows in one language, and the only names every record carries
+- n: 18
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T03:10:39Z"
+  attempt: 1
+  claim: |-
+    row 8 names tzdata's zone1970.tab but not which copy; the image reads its distroless base's, current with each weekly rebuild of the floating base, and refuses to start (exit 78) without it
+  evidence: "../pi-geoip@04eab7a:images/geoip/Dockerfile:23-26"
+  action: decided
+  proposal: |-
+    ASSUMED: the estimate reads /usr/share/zoneinfo/zone1970.tab from the image's floating distroless base, current with the weekly rebuild; the program does not start without it
+  options:
+  - "the base's copy: no file to maintain, current weekly"
+  - |-
+    a copy embedded at build: fixed between program releases, one more thing to bump
+  lean: "the base's copy: no file to maintain, current weekly"
+- n: 19
+  at: "2026-12-13T03:12:10Z"
+  review: |-
+    19 findings: 3 fixed (row 8 restored as written, withdrawing p1#10 by p1#14; torn fetch cleaned at start; admission row no longer calls row 6 decided), 5 logged (p1#15-18), 11 already logged
