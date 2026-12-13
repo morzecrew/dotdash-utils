@@ -14,13 +14,13 @@ address() {
 	sudo docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$1"
 }
 
-# refused <url>...: every write a stranger tries on each answers 4xx or 5xx.
+# refused <url>...: every write a stranger tries on each is refused, 4xx.
 refused() {
 	local url method code
 	for url in "$@"; do
 		for method in PUT POST DELETE PATCH; do
 			code=$(curl --noproxy '*' -sS -o /dev/null -w '%{http_code}' -X "${method}" --data smoke "${url}")
-			[ "${code}" -ge 400 ] || die "${method} ${url} answers ${code}"
+			[ "${code}" -ge 400 ] && [ "${code}" -lt 500 ] || die "${method} ${url} answers ${code}"
 		done
 	done
 }
@@ -76,12 +76,14 @@ cdp() {
 	die "the browser did not answer $1"
 }
 
-# admit <alias>: the app's container publishes no port and is read-only,
-# with no capability and no new privileges, a memory and a process cap, on
-# one network, internal, as <alias>; and its cgroup's peak stayed under the
-# cap, with nothing killed for memory.
+# admit <alias> [go]: the app's container publishes no port and is
+# read-only, with no capability and no new privileges, a memory and a process
+# cap, on one network, internal, as <alias>, and a Go app with
+# GODEBUG=multipathtcp=0; and its cgroup's peak stayed within three quarters
+# of the cap, so a peak near it raises the cap a tier, with nothing killed for
+# memory.
 admit() {
-	local alias=$1 app inspect network cgroup peak max kills
+	local alias=$1 go=${2:-} app inspect network cgroup peak max kills
 	app=$(service_container app)
 	inspect=$(sudo docker inspect "${app}" | jq '.[0]')
 	jq -e '.HostConfig.ReadonlyRootfs' <<<"${inspect}" >/dev/null || die "its root is writable"
@@ -90,6 +92,8 @@ admit() {
 	jq -e '.HostConfig.SecurityOpt | index("no-new-privileges:true")' <<<"${inspect}" >/dev/null || die "it may gain privileges"
 	jq -e '.HostConfig.Privileged | not' <<<"${inspect}" >/dev/null || die "it is privileged"
 	jq -e '.HostConfig.Memory > 0 and .HostConfig.PidsLimit > 0' <<<"${inspect}" >/dev/null || die "it has no memory or process cap"
+	[ -z "${go}" ] || jq -e '.Config.Env | index("GODEBUG=multipathtcp=0")' <<<"${inspect}" >/dev/null \
+		|| die "a Go app without GODEBUG=multipathtcp=0"
 	jq -e '[.HostConfig.PortBindings[]?] == [] and [.NetworkSettings.Ports[]? | values] == []' <<<"${inspect}" >/dev/null \
 		|| die "it publishes $(jq -c .NetworkSettings.Ports <<<"${inspect}")"
 	[ "$(jq '.NetworkSettings.Networks | length' <<<"${inspect}")" = 1 ] || die "it is on more than one network"
@@ -103,6 +107,7 @@ admit() {
 	max=$(sudo cat "${cgroup}/memory.max")
 	kills=$(sudo sed -n 's/^oom_kill //p' "${cgroup}/memory.events")
 	[ "${kills}" = 0 ] || die "${kills} of its processes were killed for memory"
-	[ "${peak}" -lt "${max}" ] || die "its memory peaked at its cap, ${max} bytes"
+	[ $((peak * 4)) -le $((max * 3)) ] \
+		|| die "its memory peaked at $((peak / 1048576)) MiB, near its cap of $((max / 1048576)): raise the cap a tier"
 	echo "admitted: at most $((peak / 1048576)) MiB of $((max / 1048576)), on ${network} alone, which reaches out nowhere"
 }

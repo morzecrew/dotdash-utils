@@ -18,7 +18,7 @@ in their browser: nothing they paste reaches the machine, and the machine
 keeps nothing. There is no account, no volume and no secret.
 
 nginx starts a worker per CPU, about 0.7 MiB each: on a test machine it used
-3 MiB idle on one CPU and 13 MiB on 16, and at most 19 MiB on 16 while
+3 MiB idle on one CPU and 13 MiB on 16, and at most 22 MiB on 16 while
 serving the app and a recipe (limit 32 MiB), so the limit holds up to about
 32 CPUs. It runs on amd64 and arm64. The image is 222 MB unpacked.
 
