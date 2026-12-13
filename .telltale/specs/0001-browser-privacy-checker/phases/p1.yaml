@@ -226,3 +226,92 @@ entries:
   at: "2026-12-13T03:05:14Z"
   note: |-
     Row 10 is the page's (P2). The geoip image's README states the credit DB-IP's CC BY 4.0 licence asks of whatever shows its estimates, "IP Geolocation by DB-IP" linking to db-ip.com, and says source names the month, not the credit.
+- n: 14
+  decision: 8
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-13T03:10:39Z"
+  attempt: 1
+  claim: |-
+    p1#10 is withdrawn and row 8 holds as written: taking a country's own zones first gives a wrong clock wherever the zone the country keeps is listed first under another country, e.g. a station on another country's clock (AQ is second on four lines), whereas the nearest of every zone that lists the country keeps it. The cost is a name: the zone can be named for a neighbour's city that keeps the same clock (the spec's example record is estimated Europe/Zurich, not Europe/Berlin). P2's comparison is by clock.
+  evidence: |-
+    `grep -nP "^[A-Z]{2}(,[A-Z]{2})*,AQ" /usr/share/zoneinfo/zone1970.tab` 241:NZ,AQ -3652+17446 Pacific/Auckland; 248:PG,AQ,FM -0930+14710 Pacific/Port_Moresby; 294:SA,AQ,KW,YE +2438+04643 Asia/Riyadh
+  action: decided
+- n: 15
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T03:10:39Z"
+  attempt: 1
+  claim: |-
+    the spec bounds neither the monthly fetch nor its path: the fetch honours HTTPS_PROXY and NO_PROXY (Go's default client), refuses a file that unpacks past 1 GiB, and gives up after 10 minutes
+  evidence: "../pi-geoip@04eab7a:images/geoip/src/geo.go:36-41"
+  action: decided
+  proposal: |-
+    ASSUMED: the geoip fetch goes through HTTPS_PROXY when the operator sets one, and refuses a file unpacking to more than 1 GiB or taking more than 10 minutes
+  options:
+  - |-
+    honour HTTPS_PROXY: an operator whose machine must not call DB-IP directly can send it through a proxy
+  - "always direct: one less path, but no way to route the call out"
+  lean: |-
+    honour HTTPS_PROXY: an operator whose machine must not call DB-IP directly can send it through a proxy
+- n: 16
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T03:10:39Z"
+  attempt: 1
+  claim: |-
+    the spec has no health signal for the lookup; the image has a healthcheck command that passes while /where answers 200, with or without a database
+  evidence: "../pi-geoip@04eab7a:images/geoip/src/main.go:206-219"
+  action: decided
+  proposal: |-
+    ASSUMED: geoip healthcheck passes while GET /where answers 200 on GEOIP_PORT, whether or not a database is held
+  options:
+  - |-
+    healthy without a database: the address still answers, and a fresh machine whose first fetch failed stays up
+  - |-
+    unhealthy until a database is held: a failed fetch would restart or flag a lookup that still answers the address
+  lean: |-
+    healthy without a database: the address still answers, and a fresh machine whose first fetch failed stays up
+- n: 17
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T03:10:39Z"
+  attempt: 1
+  claim: |-
+    DB-IP records carry names in ten languages and a list of subdivisions; the spec names region and city without saying which
+  evidence: |-
+    `go run . dbip-city-lite-2026-12.mmdb 8.8.8.8` (maxminddb v2) {"city":{"names":{"en":...}},...,"subdivisions":[{"names":{"en":...}}]}
+  action: decided
+  proposal: |-
+    ASSUMED: region is the record's first subdivision's English name and city its city's English name; country is the ISO 3166 code
+  options:
+  - |-
+    English names: what the page shows in one language, and the only names every record carries
+  - |-
+    the names in the browser's language: needs the page to send its language, which row 3 forbids
+  lean: |-
+    English names: what the page shows in one language, and the only names every record carries
+- n: 18
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T03:10:39Z"
+  attempt: 1
+  claim: |-
+    row 8 names tzdata's zone1970.tab but not which copy; the image reads its distroless base's, current with each weekly rebuild of the floating base, and refuses to start (exit 78) without it
+  evidence: "../pi-geoip@04eab7a:images/geoip/Dockerfile:23-26"
+  action: decided
+  proposal: |-
+    ASSUMED: the estimate reads /usr/share/zoneinfo/zone1970.tab from the image's floating distroless base, current with the weekly rebuild; the program does not start without it
+  options:
+  - "the base's copy: no file to maintain, current weekly"
+  - |-
+    a copy embedded at build: fixed between program releases, one more thing to bump
+  lean: "the base's copy: no file to maintain, current weekly"
+- n: 19
+  at: "2026-12-13T03:12:10Z"
+  review: |-
+    19 findings: 3 fixed (row 8 restored as written, withdrawing p1#10 by p1#14; torn fetch cleaned at start; admission row no longer calls row 6 decided), 5 logged (p1#15-18), 11 already logged
