@@ -25,13 +25,15 @@ a stranger can reach and what it calls out to.
 | [registry](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/registry/) | a private container registry: an empty page, and a password prompt at `/v2/` |
 | [gotify](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/gotify/) | a push-notification server's login page, its one account never upstream's default |
 | [cyberchef](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/cyberchef/) | a data toolkit that works for anyone, in their browser, with no account |
+| [dufs](https://morzecrew.github.io/dotdash-utils/latest/cover-apps/dufs/) | a file server's password prompt at every path, its files read-only behind it |
 
 Use more than one across your machines, so no one app names them all: one
 on the relays devices enter by, another on the relays behind them, another
 on the servers. Every app keeps these rules:
 
 - **Upstream's image as published**, and its defaults, except what closes a
-  first-run page, signups, update checks and outbound calls.
+  first-run page, signups, anonymous access, update checks and outbound
+  calls.
 - **No first-run page is ever public.**
 - **Its data is on a volume**, so the backup before an update holds it; an
   app that runs in the visitor's browser keeps none.
