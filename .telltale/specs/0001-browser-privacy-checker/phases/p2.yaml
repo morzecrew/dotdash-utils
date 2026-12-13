@@ -315,3 +315,7 @@ entries:
   - |-
     no parameter, geoip_url naming a mirror instead: the row holds in the image alone
   lean: "a geoip_proxy parameter: one setting, the row holds in the bundle"
+- n: 22
+  at: "2026-12-13T13:07:30Z"
+  review: |-
+    17 findings: 5 fixed (geoip's loopback comment, §8's no-IPv6 reason, row 17's proxy as geoip_proxy (p2#21), the footer's month, row 14's no-store on every /where, with platform-images#253 for the image (p2#16)), 3 logged (p2#17, p2#18, p2#20), 9 already logged (p2#2, p2#4, p2#5, p2#7, p2#8, p2#9, p2#12, p2#15)
