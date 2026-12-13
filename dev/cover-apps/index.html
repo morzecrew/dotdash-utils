@@ -243,6 +243,8 @@
       
         
       
+        
+      
     
     
     
@@ -401,6 +403,8 @@
       
         
           
+        
+      
         
       
         
@@ -621,6 +625,33 @@
     
   
   cyberchef
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./dufs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  dufs
 
     
   </span>
@@ -1030,6 +1061,8 @@
       
         
       
+        
+      
     
     
     
@@ -1106,6 +1139,11 @@ is every other install of that app on the internet.</p>
 <td>a data toolkit that works for anyone, in their browser, with no account</td>
 <td>32 MiB</td>
 </tr>
+<tr>
+<td><a href="dufs/">dufs</a></td>
+<td>a file server's password prompt at every path, its files read-only behind it</td>
+<td>32 MiB</td>
+</tr>
 </tbody>
 </table>
 <h2 id="which-app-where">Which app where<a class="headerlink" href="#which-app-where" title="Permanent link">&para;</a></h2>
@@ -1113,14 +1151,15 @@ is every other install of that app on the internet.</p>
 Relays meet probes first:</p>
 <ul>
 <li>vaultwarden or beszel on the relays devices enter by;</li>
-<li>registry or gotify on the relays behind them;</li>
+<li>registry, gotify or dufs on the relays behind them;</li>
 <li>uptime-kuma on the servers;</li>
 <li>cyberchef anywhere, a public tool among the login pages.</li>
 </ul>
 <h2 id="the-rules-every-app-keeps">The rules every app keeps<a class="headerlink" href="#the-rules-every-app-keeps" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Upstream's image as published</strong>, and its defaults, except what closes a
-  first-run page, signups, update checks and outbound calls.</li>
+  first-run page, signups, anonymous access, update checks and outbound
+  calls.</li>
 <li><strong>No first-run page is ever public</strong>, and strangers see only what any
   install of the app shows them.</li>
 <li><strong>Its data is on a volume</strong>, so the backup before an update holds it; an
