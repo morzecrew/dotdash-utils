@@ -1,0 +1,71 @@
+# telltale: the graded decision rows of spec 0002. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 2
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Exactly five new cover-app bundles, cyberchef, memos, excalidraw, omni-tools and dufs, each under cover-apps/<name>/bundle/; no other app is added, and one that fails admission is not replaced.
+  paths:
+  - "cover-apps/**"
+- id: 2
+  grade: LOCKED
+  text: |-
+    Each runs upstream's image as published (ghcr.io/gchq/cyberchef, neosmemo/memos, excalidraw/excalidraw, iib0011/omni-tools, sigoden/dufs), pinned by release tag and digest and moved by Renovate; Excalidraw, which publishes no release tag, by latest and digest. No rebuilt or patched image.
+  paths:
+  - "cover-apps/**"
+- id: 3
+  grade: LOCKED
+  text: |-
+    Each keeps one container on the site's external network alone, with an alias and no published port, read_only, cap_drop [ALL], no-new-privileges, mem_limit and pids_limit, and Go apps set GODEBUG multipathtcp=0. An app that needs an exception to any of these fails admission.
+  paths:
+  - "cover-apps/**"
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Admission is in each app's smoke (.github/smoke.d/<nn>-<app>.sh), after its ordinary workflow: cgroup memory.peak under mem_limit with no oom_kill in memory.events; from the rig at the container's address, no first-run page and every stranger's write refused; the workflow done on a site network created internal: true; and the hardening of row 3. No separate benchmark harness.
+  paths:
+  - ".github/smoke.d/**"
+- id: 5
+  grade: ASSUMED
+  text: |-
+    CyberChef, Excalidraw and OmniTools have no account, volume or secret; mem_limit 32m, raised to 64m only if the smoke's memory.peak needs it. Their smoke runs one transform or export in a headless browser and fails the app if the page requests any host but the site's.
+  paths:
+  - "cover-apps/cyberchef/**"
+  - "cover-apps/excalidraw/**"
+  - "cover-apps/omni-tools/**"
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Memos keeps SQLite on a volume at /var/opt/memos, with registration off, no public memos, and webhooks and remote storage off; mem_limit 64m, raised to 128m only if the smoke's memory.peak needs it.
+  paths:
+  - "cover-apps/memos/**"
+- id: 7
+  grade: OPEN
+  text: |-
+    How Memos' first account, which becomes its admin, is made before a stranger can register it.
+  paths:
+  - "cover-apps/memos/**"
+  options:
+  - |-
+    A: the pinned release's declarative configuration, if it creates an initial admin from a secret
+  - |-
+    B: as uptime-kuma's setup does: a copy of the server on the container's loopback alone, where a setup step makes the admin through Memos' API and turns registration off, before the server the site reaches starts
+  - "C: reject Memos if neither works without editing its database"
+  lean: A if the pinned release supports it, otherwise B
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Dufs serves a dedicated volume read-only, every path behind a login from a config file the secrets render (never a password on its command line), with upload, delete, archive, search and symlink following off; mem_limit 32m.
+  paths:
+  - "cover-apps/dufs/**"
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Per app, a dotdash PR adds it to the manager's cover catalog: COVER_APPS in core/roster.py, its URL in URLS and, when it answers on the site's own domain, DOMAIN in core/cover.py, with the manager's install, swap and remove tests.
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Each app gets a README table row and a cover docs page naming what a stranger can reach and what it calls out to, as the existing five have.
