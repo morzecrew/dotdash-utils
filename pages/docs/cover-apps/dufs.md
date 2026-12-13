@@ -28,7 +28,8 @@ auth:
 The password may be plain or a SHA-512 crypt hash (`$6$…`), as
 `openssl passwd -6` makes it; it must not hold `@/`, and the name no `:`.
 dufs reads the file as it starts, so a new `config` takes effect at the next
-`apply`.
+`apply`. Keep the file to its logins: an `allow-…` line there turns on what
+the bundle keeps off.
 
 ## What it serves
 
@@ -50,6 +51,10 @@ sudo cp -r ./files/. "$(sudo docker volume inspect -f '{{.Mountpoint}}' dufs_fil
 - **No write**: `PUT`, `POST`, `DELETE`, `PATCH` and every WebDAV write
   answer 401, and with a password 403. Upload, delete, archive, search and
   links out of the volume stay off, as upstream ships them.
+- **A share link, if you make one**: signed in, `?tokengen` on a path gives
+  a token, and `?token=…` opens that path without a password for three
+  days, as on any install; dufs has no switch for it. Changing the password
+  ends every token.
 - **No limit on sign-in tries**, as upstream has none: the password's length
   is what holds. Make it long and random.
 

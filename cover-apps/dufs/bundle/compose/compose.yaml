@@ -15,7 +15,7 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 32m
-    pids_limit: 64
+    pids_limit: 128
     secrets: [config]
     volumes:
       - files:/srv:ro
