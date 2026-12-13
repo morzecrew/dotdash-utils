@@ -6,3 +6,8 @@
 pages/site/
 pages/.cache/
 pages/.venv/
+
+# privacy-check's page tests.
+utils/privacy-check/tests/node_modules/
+utils/privacy-check/tests/test-results/
+utils/privacy-check/tests/playwright-report/

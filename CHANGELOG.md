@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **privacy-check**: a new bundle, a page on a domain of yours that shows a browser what a site learns of its location: the address per family, where DB-IP Lite estimates it is, and whether that keeps the browser's clock. The browser's details stay in it, and nothing is logged.
+
 ## [0.4.1] - 2026-12-12
 
 ### Fixed

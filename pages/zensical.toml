@@ -21,6 +21,7 @@ nav = [
     { "Utilities" = [
         "utils/acme-dns.md",
         "utils/sync-proxy.md",
+        "utils/privacy-check.md",
     ] },
     { "Releases" = [
         "reference/releases.md",

@@ -1,0 +1,55 @@
+{{- /* Caddy on the host's network, on 443: the page on the domain, and
+/where on v4.<domain> and v6.<domain>, which geoip answers on loopback. With
+no trusted_proxies, Caddy sets X-Forwarded-For to the address the request
+came from and drops any a client sends, and geoip answers for that address.
+tests/page.spec.js reads the page's CSP and /where's CORS from this file. */ -}}
+{{- $name := required "install with --domain, the page's name, such as check.example.com" .Installation.Domain -}}
+{
+	admin off
+	# No access log for any name, and no request in any other line: an
+	# error's request holds the visitor's address and headers.
+	log default {
+		output stderr
+		format filter {
+			wrap json
+			fields {
+				request delete
+			}
+		}
+	}
+	# TCP 443 alone: no HTTP/3, and port 80 never used.
+	servers {
+		protocols h1 h2
+	}
+	auto_https disable_redirects
+{{- if eq .Parameters.tls "internal" }}
+	# tls=internal: Caddy's own CA, which no browser trusts, for a test
+	# machine. Nothing is installed in any trust store.
+	local_certs
+	skip_install_trust
+{{- else }}
+	# Let's Encrypt over TLS-ALPN-01 on 443 itself, for each of the three
+	# names. No email.
+	cert_issuer acme {
+		disable_http_challenge
+	}
+{{- end }}
+}
+
+{{ $name }} {
+	header {
+		Content-Security-Policy "default-src 'self'; connect-src 'self' https://v4.{{ $name }} https://v6.{{ $name }}"
+		Referrer-Policy no-referrer
+		X-Content-Type-Options nosniff
+	}
+	root * /srv
+	file_server
+}
+
+v4.{{ $name }}, v6.{{ $name }} {
+	handle /where {
+		header Access-Control-Allow-Origin https://{{ $name }}
+		reverse_proxy 127.0.0.1:8643
+	}
+	respond 404
+}

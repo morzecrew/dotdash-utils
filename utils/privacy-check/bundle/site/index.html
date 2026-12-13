@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What this browser tells a site about its location</title>
+<link rel="stylesheet" href="style.css">
+<script src="check.js" defer></script>
+</head>
+<body>
+<main>
+<h1>What this browser tells a site about its location</h1>
+<p>Every site sees the address a request comes from, and can read this
+browser's timezone and languages. This page shows both side by side. What it
+reads in the browser stays in the browser: its only requests are for this
+page and one to each of two names, to learn the address it came from over
+IPv4 and over IPv6.</p>
+
+<section aria-labelledby="where-heading">
+<h2 id="where-heading">Where the requests came from</h2>
+<table>
+<thead>
+<tr><th scope="col"></th><th scope="col">IPv4</th><th scope="col">IPv6</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Address</th><td id="v4-address">asking…</td><td id="v6-address">asking…</td></tr>
+<tr><th scope="row">Estimated country</th><td id="v4-country"></td><td id="v6-country"></td></tr>
+<tr><th scope="row">Estimated region</th><td id="v4-region"></td><td id="v6-region"></td></tr>
+<tr><th scope="row">Estimated city</th><td id="v4-city"></td><td id="v6-city"></td></tr>
+<tr><th scope="row">Estimated timezone</th><td id="v4-timezone"></td><td id="v6-timezone"></td></tr>
+<tr><th scope="row">Estimated by</th><td id="v4-source"></td><td id="v6-source"></td></tr>
+<tr><th scope="row">Its clock and this browser's</th><td id="v4-clock"></td><td id="v6-clock"></td></tr>
+</tbody>
+</table>
+<p id="mixed" hidden></p>
+<ul id="notes"></ul>
+</section>
+
+<section aria-labelledby="browser-heading">
+<h2 id="browser-heading">What this browser says</h2>
+<dl>
+<dt>Timezone</dt><dd id="browser-timezone"></dd>
+<dt>UTC offset now</dt><dd id="browser-offset"></dd>
+<dt>Languages, as JavaScript reads them</dt><dd id="browser-languages"></dd>
+<dt>Accept-Language, as every request sends it</dt><dd id="accept-language">asking…</dd>
+<dt>Geolocation permission</dt><dd id="geolocation"></dd>
+</dl>
+<p>This page never asks for a position: the permission's state is what a
+site can read without asking.</p>
+</section>
+
+<section aria-labelledby="webrtc-heading">
+<h2 id="webrtc-heading">WebRTC</h2>
+<p>A page can ask WebRTC for this device's local addresses. This one asks
+only when you press the button, with no STUN server, so nothing leaves the
+browser.</p>
+<button id="webrtc" type="button">Check WebRTC</button>
+<ul id="candidates" aria-live="polite"></ul>
+</section>
+</main>
+
+<footer>
+<p>Every estimate is coarse: where an address seems to be, from a database
+that is a month old at most. <a href="https://db-ip.com">IP Geolocation by
+DB-IP</a>. This machine keeps no log of who checked.</p>
+</footer>
+</body>
+</html>

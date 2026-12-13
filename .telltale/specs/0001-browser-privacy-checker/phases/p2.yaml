@@ -1,0 +1,236 @@
+# telltale: the log of phase 2 of spec 0001: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 1
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-13T12:44:29Z"
+  plan: |-
+    Files, in dotdash-utils (this worktree) unless named:
+    - utils/privacy-check/bundle/manifest.yaml: dotdash-privacy-check, --domain the page's name; parameters tls and geoip_url; images caddy-acmedns 2.11.9 and geoip 0.1.0 pinned by digest; no secrets (row 1); health by hook; backup excludes the geoip volume; amd64 and arm64 (rows 1, 6, 11).
+    - utils/privacy-check/bundle/compose/compose.yaml: caddy on the host's network, geoip on the project's network published on 127.0.0.1 alone, hardened as the other utils (rows 5, 12, 13; decision 1 below).
+    - utils/privacy-check/bundle/templates/Caddyfile.tmpl: the three names; the page's files with the CSP of row 4; /where on v4 and v6 to geoip with Access-Control-Allow-Origin https://<name> (row 13); no access log, request dropped from error logs (row 5).
+    - utils/privacy-check/bundle/site/{index.html,style.css,check.js}: the page. Reads Intl timezone and offset, navigator.languages, the Geolocation permission state; GET /where on v4 and v6 with no query, body or credentials (rows 2, 3, 9); compares clocks as dotdash spec 0010 row 4 (same clock, same now, different, unknown, mixed); estimates labelled estimated with source (row 8); WebRTC on a button, no ICE server (row 9); DB-IP credit (row 10).
+    - utils/privacy-check/bundle/{hooks/healthy,RELEASE.md,VERSION}, utils/privacy-check/README.md: as acme-dns and sync-proxy.
+    - utils/privacy-check/tests/: Playwright in Chromium and Firefox, fixed timezone and clock, the page served by route interception with the CSP and CORS read from the Caddyfile template, /where from fixtures; checks each comparison, not observed, that every request stays on the three names and /where carries no query or body (row 3), WebRTC only after the click, no position asked (row 9).
+    - .github/workflows/privacy-check-page.yml: runs those tests on a pull request and main.
+    - .github/workflows/{_bundle,_main,_release,main,pr,release}.yml: privacy-check beside the other utils; rig init-args --domain check.rig.invalid, tls=internal, geoip_url at the rig's fixture server.
+    - .github/privacy-check-smoke.d/: pre-apply gives the rig 203.0.113.42 and 2001:db8:a::1 and serves platform-images' geoip test fixture (copied, documentation networks only) as this month's file; hooks check the page's headers, /where per family through Caddy naming the client's own address with the fixture's estimate and CORS, nothing of the client's in either container's log (row 5), a backup, no MPTCP listener.
+    - pages/docs/utils/privacy-check.md, pages/zensical.toml, pages/docs/index.md, README.md, CHANGELOG.md [Unreleased]: the docs, naming what still sees connections (row 5).
+    - dotdash (../dotdash-privacy-link, its own PR): pages/docs/operate/leaks.md links the page from "The browser's location".
+    Decisions the spec does not settle:
+    1. LOAD-BEARING. How Caddy sees each request's address on both families: Caddy on the host's network, since a port Docker publishes over IPv6, or under its userland proxy, reaches the container from Docker's own address. geoip then sits on the project's network published on 127.0.0.1:8643 alone, which departs from row 12's "published nowhere but to that proxy".
+    2. Certificates: Let's Encrypt over TLS-ALPN-01 on 443 for the three names, port 80 never used, HTTP/1.1 and HTTP/2 only; a tls parameter whose internal value is Caddy's own CA for a test machine, which §6's self-signed rig needs.
+    3. A geoip_url parameter passed as GEOIP_URL (default DB-IP's), for a mirror and the rig's fixture.
+    4. Health: apply waits until the page's name and v4's answer through Caddy over TLS and geoip answers; never v6's, which a machine without IPv6 never gets a certificate for.
+    5. Backups leave the geoip volume out (refetched); Caddy's certificates are kept.
+    6. Headers beyond row 4: Referrer-Policy no-referrer and X-Content-Type-Options nosniff; no Permissions-Policy, which would make the geolocation state read denied. v4 and v6 answer 404 to all but /where.
+    7. The clock comparison in the browser: each zone's offset from Intl's longOffset, compared hourly over 365 days; a zone the browser does not know is unknown.
+    One load-bearing (1). Gate not tripped.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T12:44:41Z"
+  attempt: 1
+  claim: |-
+    the spec has Caddy set X-Forwarded-For to the client's address but not how Caddy sees it: a port Docker publishes over IPv6, or under its userland proxy, reaches a bridge-networked container from Docker's own address, so the v6 family would show Docker's address as the visitor's
+  evidence: "../dotdash@2addc689:pages/docs/operate/relay.md:182"
+  action: decided
+  proposal: |-
+    ASSUMED: the bundle's Caddy runs on the host's network, binding 443/tcp on every address of both families, as root holding only NET_BIND_SERVICE, so it sees each request's own address; geoip stays on the project's network
+  options:
+  - |-
+    Caddy on the host's network: the true address on both families whatever the daemon's IPv6 or proxy settings; 443 must be free on the host, and geoip needs a loopback port
+  - |-
+    Caddy on a bridge network with enable_ipv6: right only where the daemon NATs IPv6 with ip6tables; elsewhere silently shows Docker's address, and an IPv6-less kernel fails the network
+  lean: |-
+    Caddy on the host's network: the true address on both families whatever the daemon's IPv6 or proxy settings; 443 must be free on the host, and geoip needs a loopback port
+- n: 3
+  decision: 12
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-13T12:44:41Z"
+  attempt: 1
+  claim: |-
+    with Caddy on the host's network (p2#2) it cannot share a Docker network with geoip, so geoip's port is published on the host's loopback, 127.0.0.1:8643, which every process on the machine reaches, not the proxy alone
+  evidence: "../dotdash@2addc689:pages/docs/operate/relay.md:182"
+  action: departed
+  proposal: |-
+    ASSUMED: the lookup answers for the last X-Forwarded-For entry, the one the proxy in front sets (Caddy sets it to the client's address and drops what an untrusted client sent), and for its peer's address when the header is absent; a last entry that is not an address is refused with 400; its port is published on 127.0.0.1:8643 alone, where the bundle's Caddy on the host's network reaches it
+  options:
+  - |-
+    127.0.0.1:8643: one fixed loopback port, checked free before apply; a local process can ask it for any address's estimate
+  - |-
+    a GEOIP_LISTEN setting and geoip on the host's network bound to loopback: an image change, the same exposure
+  - |-
+    Caddy reaching geoip's bridge address: no port, but a fixed subnet that can collide with the machine's other networks
+  lean: |-
+    127.0.0.1:8643: one fixed loopback port, checked free before apply; a local process can ask it for any address's estimate
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T12:44:53Z"
+  attempt: 1
+  claim: |-
+    the spec names three HTTPS names and a self-signed issuer for the rig, but not how the certificates are taken nor a way to choose the issuer
+  evidence: ".telltale/specs/0001-browser-privacy-checker/design.md:142-143"
+  action: decided
+  proposal: |-
+    ASSUMED: Caddy takes the three names' certificates from Let's Encrypt over TLS-ALPN-01 on 443, never port 80, and serves HTTP/1.1 and HTTP/2 only; a tls parameter (letsencrypt, the default, or internal, Caddy's own CA, for a test machine) picks the issuer
+  options:
+  - |-
+    TLS-ALPN-01 on 443 alone: one port, as acme-dns; v6's certificate needs the machine reachable over IPv6
+  - "HTTP-01 on 80 as well: a redirect for a typed name, one more port open"
+  - |-
+    DNS-01 through acme-dns: no reachability needed, but a registration secret and a CNAME per name
+  lean: |-
+    TLS-ALPN-01 on 443 alone: one port, as acme-dns; v6's certificate needs the machine reachable over IPv6
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T12:44:53Z"
+  attempt: 1
+  claim: |-
+    row 7 lets GEOIP_URL name a mirror, but the spec gives the bundle no way to set it, and without one every rig install downloads DB-IP's 60 MB file
+  evidence: ".telltale/specs/0001-browser-privacy-checker/decisions.yaml"
+  action: decided
+  proposal: |-
+    ASSUMED: a geoip_url parameter, default https://download.db-ip.com/free/, is passed to geoip as GEOIP_URL
+  options:
+  - "a parameter: a mirror for the operator, a fixture for the rig"
+  - |-
+    no parameter: the rig downloads DB-IP's file on every install, or tests no estimate
+  lean: "a parameter: a mirror for the operator, a fixture for the rig"
+- n: 6
+  at: "2026-12-13T12:45:10Z"
+  note: |-
+    p2#4 cites design.md:142-143 by mistake; its evidence is design.md:113-114, §6's rig with a self-signed issuer.
+- n: 7
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T12:45:10Z"
+  attempt: 1
+  claim: |-
+    the spec has no health signal for the bundle; v6's certificate can never be taken on a machine without IPv6, so a check that waits for it would fail every apply there
+  evidence: ".telltale/specs/0001-browser-privacy-checker/design.md:133-134"
+  action: decided
+  proposal: |-
+    ASSUMED: the bundle is healthy while geoip's own check passes and Caddy answers the page's name and v4's /where over TLS on loopback; v6's name is never awaited
+  options:
+  - |-
+    page and v4 over TLS, never v6: apply waits for the certificates every machine can take
+  - "all three names: a machine without IPv6 never turns healthy"
+  - |-
+    Caddy running, no TLS: apply passes before any certificate, and a DNS mistake goes unnoticed
+  lean: |-
+    page and v4 over TLS, never v6: apply waits for the certificates every machine can take
+- n: 8
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T12:45:10Z"
+  attempt: 1
+  claim: |-
+    the spec keeps no result but says nothing of the two volumes: geoip's database is 125 MB and refetched at start, Caddy's holds the certificates and the ACME account
+  evidence: ".telltale/specs/0001-browser-privacy-checker/design.md:103-107"
+  action: decided
+  proposal: |-
+    ASSUMED: backups leave the geoip volume out (consistency exclude) and keep Caddy's certificates
+  options:
+  - |-
+    exclude geoip: small backups, a restored machine fetches the month's file again
+  - "back up both: 125 MB in every backup for a file DB-IP serves"
+  lean: |-
+    exclude geoip: small backups, a restored machine fetches the month's file again
+- n: 9
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-13T12:45:10Z"
+  attempt: 1
+  claim: |-
+    row 4 sets the CSP and no cookies but no other header; a cross-origin /where would carry the page's URL as Referer, and a Permissions-Policy that turns geolocation off would make the state the page reads denied rather than the browser's
+  evidence: ".telltale/specs/0001-browser-privacy-checker/design.md:84-91"
+  action: departed
+  proposal: |-
+    ASSUMED: The page is first-party HTML, CSS and JavaScript only, served with Content-Security-Policy default-src 'self'; connect-src 'self' https://v4.<name> https://v6.<name>, Referrer-Policy no-referrer and X-Content-Type-Options nosniff, no Permissions-Policy, no cookies, no analytics and no third-party request; v4 and v6 answer 404 to everything but /where.
+  options:
+  - |-
+    add no-referrer and nosniff, no Permissions-Policy: nothing but the row's names in a request, and the permission read as the browser holds it
+  - "the row's headers alone: /where's Referer names the page"
+  lean: |-
+    add no-referrer and nosniff, no Permissions-Policy: nothing but the row's names in a request, and the permission read as the browser holds it
+- n: 10
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T12:45:11Z"
+  attempt: 1
+  claim: |-
+    spec 0010 row 4's comparison is hourly over 365 days on a host with tzdata; a browser has no tzdata API, only Intl, and may not know a zone the lookup names
+  evidence: |-
+    ../dotdash@2addc689:.telltale/specs/0010-client-location-diagnostics/design.md:111-115
+  action: decided
+  proposal: |-
+    ASSUMED: the page compares clocks as dotdash spec 0010 row 4 does, reading each zone's offset from Intl.DateTimeFormat's longOffset at now and every hour of the next 365 days; a zone the browser's Intl does not know is unknown
+  options:
+  - |-
+    Intl longOffset, hourly: no data shipped, the browser's own tzdata on both sides
+  - |-
+    a tzdata table shipped with the page: one more file to keep current, and a second tzdata beside the browser's
+  lean: |-
+    Intl longOffset, hourly: no data shipped, the browser's own tzdata on both sides
+- n: 11
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-13T12:57:33Z"
+  attempt: 1
+  claim: |-
+    the page sends nothing it reads in the browser: its only requests are its own files and GET /where on v4 and v6, with no query, no body and no credentials; a Playwright test in Chromium and Firefox records every request the browser makes and fails on any other host, on a query or a body on /where (it failed when check.js was changed to send the timezone as a query), and on WebRTC before the click or with an ICE server
+  evidence: |-
+    `npx playwright test` (utils/privacy-check/tests) 14 passed (3.6s): [chromium] and [firefox] every request stays on the page's names; /where carries nothing; WebRTC only on the button, no position asked
+  action: decided
+- n: 12
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-13T12:57:33Z"
+  attempt: 1
+  claim: |-
+    nothing is kept: Caddy has no access log and deletes request from every other log line, geoip logs nothing per request, the page sets no cookie and stores nothing; the rig smoke asks /where from documentation addresses with an Accept-Language and a forged X-Forwarded-For, then fails if either container's log holds any of them or an http.log.access line; the docs name what still sees connections (the machine's network, certificate transparency for the names)
+  evidence: |-
+    `bash smoke-local.sh` (bundle-ci rig.sh and smoke.sh, morzer 0.21.0, the bundle built and signed in the rig) 10-where.sh: neither Caddy's log nor geoip's holds a visitor's address or header; LOCAL SMOKE PASS
+  action: decided
+- n: 13
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-13T12:57:45Z"
+  attempt: 1
+  claim: |-
+    a v4 or v6 name whose DNS holds both families can be reached over the other one, and row 2 does not say what the page shows then; the page shows that family as not observed, naming the family the answer came over
+  evidence: utils/privacy-check/bundle/site/check.js:63-79
+  action: departed
+  proposal: |-
+    ASSUMED: an answer from v4.<name> or v6.<name> whose family is not the name's is shown as that name's family not observed, with the reason that its DNS holds more than one family
+  options:
+  - |-
+    not observed, with the reason: the column never shows another family's address
+  - |-
+    show it under the family it came over: two answers can then fill one column and leave the other empty unexplained
+  lean: |-
+    not observed, with the reason: the column never shows another family's address
+- n: 14
+  at: "2026-12-13T12:57:45Z"
+  note: |-
+    Deliberately not applied: a bundle parameter for the geoip fetch's HTTPS_PROXY (row 17). The image honours one; the bundle sets none, and geoip_url can name a mirror instead. Add a parameter when an operator's machine must reach DB-IP through a proxy.
+- n: 15
+  at: "2026-12-13T12:57:45Z"
+  note: |-
+    Caddy is platform-images' caddy-acmedns 2.11.9 (upstream's caddy:alpine plus a DNS module left unused), the image dotdash and acme-dns pin, so a machine beside them pulls nothing new. geoip's 256m cap was measured against DB-IP Lite 2026-12 (59 MB gzipped): 186 MB peak with page cache during the fetch, 58 MiB after, no OOM. The rig's fixture is platform-images' images/geoip/src/testdata/fixture.mmdb at 0a006b7, copied, documentation networks only.
