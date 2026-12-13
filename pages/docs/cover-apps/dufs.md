@@ -126,7 +126,8 @@ It keeps nothing of its own, and only reads its files, so a rollback works
 too.
 
 To remove it, point the site back at its own page first, then remove the
-installation. `installation list` shows its id:
+installation. `installation list` shows its id. The `dufs_files` volume, with
+the files you put in it, stays unless you add `--purge`:
 
 ```sh
 sudo morzer --product dotdash-relay config set cover=pages

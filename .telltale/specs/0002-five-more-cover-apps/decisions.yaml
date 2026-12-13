@@ -139,3 +139,18 @@ decisions:
   text: |-
     dufs' share tokens stay as upstream ships them: only a login's holder mints one, for one path and three days, and a new password ends them all; the docs page says so, and the manager's install discards the password it makes, so nobody holds it
   from: p5#8
+- id: 25
+  grade: ASSUMED
+  text: |-
+    Memos' webhooks are off as none is set and only the operator's admin account exists to set one; remote storage is off as the bundle declares STORAGE as the one local storage, which the API then refuses to change
+  from: p2#6
+- id: 26
+  grade: ASSUMED
+  text: |-
+    Memos' share links stay as upstream ships them: only a memo's creator or an admin makes one, for that memo, and deleting the link ends it; with ACCESS private and registration off, no memo is public otherwise, and the docs page says so
+  from: p2#7
+- id: 27
+  grade: ASSUMED
+  text: |-
+    no Memos memo reaches a stranger: the bundle declares ACCESS private, so a memo marked PUBLIC answers 401 by the API and its page and the feeds serve none of it; a share link is the one way out (p2#7)
+  from: p2#12
