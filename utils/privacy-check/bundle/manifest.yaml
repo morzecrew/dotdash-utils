@@ -73,7 +73,7 @@ images:
   caddy: ghcr.io/morzecrew/caddy-acmedns:2.11.9@sha256:d5388f61dc309e99f18beac75634ecc037002165e44d0c61ed36cab63e89d570
   # platform-images' GeoIP lookup: /where answers with the request's address
   # and DB-IP Lite's estimate of where it is.
-  geoip: ghcr.io/morzecrew/geoip:0.1.0@sha256:8a7505ce0715407d5cff74248d6b8c57aac3312ac6a31c7703102232f1d978c8
+  geoip: ghcr.io/morzecrew/geoip:0.1.1@sha256:e9c2198e0c4fc13d45c8bef3c8a8841e69738a4f0dba07b9b1104bad5e650869
 
 # The database is DB-IP's, fetched again at start; Caddy's certificates and
 # ACME account are kept.
