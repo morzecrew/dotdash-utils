@@ -60,3 +60,112 @@ entries:
   at: "2026-12-13T20:26:26Z"
   note: |-
     Halted before any code (p2#3). What the owner needs to decide on: Memos 26.11.3 as published fails under cap_drop ALL ('su-exec: setgroups(10001): Operation not permitted'); started as 10001:10001 it ran read-only with cap_drop ALL and no-new-privileges, row 7's option A created users/admin before it served, registration was refused (403), a public memo, the memo list and link metadata answered 401 to a stranger, peak 29 MiB of 64, and on an open network it sent nothing in four minutes. The same question comes back for Excalidraw's and OmniTools' nginx, which start as root and setuid to nginx (101).
+- n: 5
+  at: "2026-12-13T21:29:43Z"
+  plan: |-
+    P2 Memos, attempt 2, after the owner's answer (rows 19, 20).
+    Files (dotdash-utils):
+    - cover-apps/memos/bundle/{manifest.yaml,compose/compose.yaml,config/instance.json,hooks/healthy,secrets.schema.yaml,RELEASE.md,VERSION}, cover-apps/memos/README.md: docker.io/neosmemo/memos:26.11.3 by index digest (row 2); one container as memos (http://memos:5230), user 10001:10001 (row 20), read_only, cap_drop ALL, no-new-privileges, GODEBUG multipathtcp=0, mem_limit 64m, pids_limit 128, tmpfs /tmp (rows 3, 6); SQLite on the volume data at /var/opt/memos (row 6); the release's config/ mounted read-only at /etc/memos/config: ACCESS private, GENERAL registration off, STORAGE the one local storage, users/admin from ${file:/run/secrets/admin_password} with preventDestroy and writeOnlyVersion 1 (rows 6, 7, 19); secret admin_password owned 10001:10001; compose healthcheck busybox wget of 127.0.0.1:5230/healthz; rollback_safe false (it migrates SQLite forward), min_manager_version 0.16.0.
+    - .github/smoke.d/81-memos.sh: the stranger's view (profile needsSetup false, registration 403, memos, users, attachments, link metadata 401, every write refused), the admin's workflow (sign in, a public memo written and listed), the sign-in page in a headless browser asking no host but memos, then admit memos go (rows 4, 6, 7, 16, 17).
+    - pre-apply/10-site-network.sh: memos joins the internal list (row 18). Workflows: memos in the lists, operator-secrets admin_password.
+    - README, pages/docs/cover-apps/{memos.md,index.md}, nav, docs index, CHANGELOG (row 10). Renovate: the existing manifest regex matches the pin.
+    Files (dotdash, on feat/cover-apps-five): roster COVER_APPS, cover URLS memos:5230 and install() making admin_password, web list, i18n, schema.d.ts, e2e counts, LATER, the cover-site guide's roll-back-by-hand list, CHANGELOG (rows 9, 14).
+    Decisions the spec leaves:
+    1. Webhooks (row 6): 26.11.3 has none to switch off for the instance; each is a user's own, and with registration off only the admin's account exists to add one.
+    2. Share links (row 6, no public memos): a memo's creator can make a share link a stranger opens with no sign-in, as on any install; no switch turns it off.
+- n: 6
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-13T21:29:48Z"
+  attempt: 2
+  claim: |-
+    Memos 26.11.3 has no instance switch for webhooks: each is a user's own, added by that user; with registration off only the operator's admin account exists to add one
+  evidence: |-
+    `telltale show 2 6`; /tmp-free: `grep -c webhook instance_service.proto` 0 (no instance setting names webhooks in 26.11.3's InstanceSetting keys: GENERAL, STORAGE, TAGS, NOTIFICATION, AI, ACCESS, USAGE_LIMITS)
+  action: departed
+  proposal: |-
+    ASSUMED: Memos' webhooks are off as none is set and only the operator's admin account exists to set one; remote storage is off as the bundle declares STORAGE as the one local storage, which the API then refuses to change
+  options:
+  - |-
+    a proxy rule in front refusing the webhook API: more than upstream ships, and the site in front is not this bundle's
+  lean: none set, STORAGE declared local
+- n: 7
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-13T21:29:54Z"
+  attempt: 2
+  claim: |-
+    under ACCESS private a stranger reads no memo, but a memo's creator can make a share link, and GET /api/shares/<token>/memo answers anyone; 26.11.3 has no switch for share links
+  evidence: |-
+    `curl -X POST -H "Authorization: Bearer <admin>" /api/memos/<id>/shares; curl /api/memos/<id>; curl /api/shares/<token>/memo` {"name":"memos/<id>/shares/<token>"}; 401; 200 {"name":"memos/<id>","creator":"users/admin","content":"hello #smoke","visibility":"PUBLIC"...}
+  action: departed
+  proposal: |-
+    ASSUMED: Memos' share links stay as upstream ships them: only a memo's creator or an admin makes one, for that memo, and deleting the link ends it; with ACCESS private and registration off, no memo is public otherwise, and the docs page says so
+  options:
+  - reject Memos for sharing it cannot turn off
+  - |-
+    a patched image or a proxy rule refusing /api/shares/: row 2 forbids the one, and the site in front is not this bundle's
+  lean: "keep, documented, as dufs' share tokens (row 24)"
+- n: 8
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-13T21:34:17Z"
+  attempt: 2
+  claim: |-
+    memos runs docker.io/neosmemo/memos:26.11.3 by its index digest (amd64, arm64, arm/v7), unpatched, which Renovate's manifest regex matches; the rig installed it as morzer pulls it
+  evidence: |-
+    `bash rig-smoke.sh utils-0002 memos "" admin_password` memos 0.0.0-rig.1 applied
+  action: decided
+- n: 9
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-13T21:34:17Z"
+  attempt: 2
+  claim: |-
+    memos' one container sits on the site network alone as memos, no port, read-only, cap_drop ALL, no-new-privileges, mem_limit 64m, pids_limit 128, GODEBUG multipathtcp=0, as user 10001:10001 (row 20); admit memos go checks each from docker inspect
+  evidence: |-
+    `bash rig-smoke.sh utils-0002 memos "" admin_password` admitted: at most 33 MiB of 64, on dotdash-relay_edge alone, which reaches out nowhere
+  action: decided
+- n: 10
+  decision: 7
+  grade: OPEN
+  kind: resolved
+  at: "2026-12-13T21:34:17Z"
+  attempt: 2
+  claim: |-
+    row 19 held: the declared configuration made users/admin before Memos served, no first-run page is reachable, and a restart left the account as it was
+  evidence: |-
+    `docker logs <memos>` applied configuration changes="[adopt instance/settings/ACCESS create instance/settings/GENERAL create instance/settings/STORAGE create users/admin]"; after a restart: configuration unchanged; /setup in the browser: /auth | Memos / Sign in / Username / Password
+  action: decided
+- n: 11
+  at: "2026-12-13T21:34:17Z"
+  note: |-
+    Built beyond the plan: admission.bash's refused now counts 501 as refused, as Memos' API gateway answers 501 to a method it has no route for (PUT /api/memos: Method Not Allowed); page paths answer any method with the same page (200), so the smoke runs refused on the API's paths and checks a stranger made no user. The smoke also checks a stranger's PATCH of a setting gets 401. Bundle values: rollback_safe false and min_manager_version 0.16.0, as gotify's; disk 512MiB; tmpfs /tmp 16m; compose healthcheck the image's busybox wget of /healthz. Declared settings refuse the admin's changes through the app (GENERAL: MANAGED_BY_CONFIGURATION; STORAGE refused an S3 storage likewise). The cover index places memos on the relays devices enter by, beside vaultwarden and beszel.
+- n: 12
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-13T21:41:40Z"
+  attempt: 2
+  claim: |-
+    Memos 26.11.3 has no setting that forbids PUBLIC visibility (its MEMO_RELATED setting is gone), so a signed-in account can still mark a memo PUBLIC; ACCESS private keeps every memo from a stranger instead
+  evidence: |-
+    `grep -n MEMO_RELATED instance_service.proto (memos 26.11.3)` 187:    reserved "MEMO_RELATED";
+  action: departed
+  proposal: |-
+    ASSUMED: no Memos memo reaches a stranger: the bundle declares ACCESS private, so a memo marked PUBLIC answers 401 by the API and its page and the feeds serve none of it; a share link is the one way out (p2#7)
+  options:
+  - "reject Memos: no release since the setting went can forbid PUBLIC"
+  lean: ACCESS private, checked in the smoke with a PUBLIC memo
+- n: 13
+  at: "2026-12-13T21:41:40Z"
+  note: |-
+    Review of phase 2, attempt 2 (15 findings). Fixed: the smoke now tries a stranger's writes over Connect too (CreateUser 403; CreateMemo, CreateMemoShare, CreateUserWebhook, UpdateInstanceSetting 401), the webhooks path, a memo's own and its shares' paths, a PATCH of GENERAL, ACCESS and STORAGE; and checks the public memo's page names none of it and the RSS feeds are not served (404). The manager's test checks memos' install makes a 24-character admin_password and only the network parameter. The docs say a manager install never shows the password, so nobody signs in. Kept, and in the docs: link previews, mail and an AI provider stay at upstream's defaults, none set, as only a signed-in account sets one (not named by row 6). The headless browser also runs on memos' sign-in page, as a check that its page asks no host but memos, beyond the browser apps row 17 names. Already logged: share links p2#7, webhooks p2#6, refused's 501 and bundle values p2#11, row 7 by p2#10 and row 19, lifecycle and rollback_safe in the plan p2#5.
+- n: 14
+  at: "2026-12-13T21:41:44Z"
+  review: |-
+    15 findings: 3 fixed (stranger writes over Connect and more paths, the public memo's page and feeds, the manager's memos install test), 2 logged (p2#12, p2#13), 10 already logged (p2#5, p2#6, p2#7, p2#10, p2#11)

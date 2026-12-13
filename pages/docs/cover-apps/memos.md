@@ -24,7 +24,8 @@ Here that page never shows: Memos applies the bundle's
 as it starts, before it serves, and it makes the account `admin` with the
 `admin_password` secret as its password. To change the password later, sign
 in and change it in the app: a new `admin_password` changes nothing once the
-account exists.
+account exists. Installed from the dotdash manager, the password is made for
+that install and never shown, so nobody signs in at all.
 
 The same file keeps the instance private, turns registration off and keeps
 attachments on the machine. Memos refuses to change what the file declares
