@@ -35,23 +35,57 @@ decisions:
   paths:
   - "utils/privacy-check/**"
 - id: 6
-  grade: OPEN
-  text: Where the GeoIP lookup runs.
-  options:
-  - |-
-    A: a small Go service in platform-images reading the MMDB (oschwald/maxminddb-golang) behind the bundle's Caddy: one new image, plain code, unit-testable with a built MMDB
-  - |-
-    B: a Caddy build with a GeoIP module whose placeholders the Caddyfile renders as JSON: no service, but a third-party module, and the timezone estimate (row 8) can't be done in a Caddyfile
-  lean: A
+  grade: ASSUMED
+  text: |-
+    the GeoIP lookup is platform-images' geoip image, a Go program on oschwald/maxminddb-golang v2 answering GET /where behind the bundle's Caddy
+  history:
+  - at: "2026-12-13T03:41:32Z"
+    field: text
+    was: Where the GeoIP lookup runs.
+    why: Settled by the owner on 2026-12-13, as P1 built it.
+    from: p1#2
+  - at: "2026-12-13T03:41:32Z"
+    field: grade
+    was: OPEN
+    why: Settled by the owner on 2026-12-13, as P1 built it.
+  - at: "2026-12-13T03:41:32Z"
+    field: options
+    was:
+    - |-
+      A: a small Go service in platform-images reading the MMDB (oschwald/maxminddb-golang) behind the bundle's Caddy: one new image, plain code, unit-testable with a built MMDB
+    - |-
+      B: a Caddy build with a GeoIP module whose placeholders the Caddyfile renders as JSON: no service, but a third-party module, and the timezone estimate (row 8) can't be done in a Caddyfile
+    why: Settled by the owner on 2026-12-13, as P1 built it.
+  - at: "2026-12-13T03:41:32Z"
+    field: lean
+    was: A
+    why: Settled by the owner on 2026-12-13, as P1 built it.
 - id: 7
-  grade: OPEN
-  text: "How DB-IP's IP to City Lite database reaches the machine, monthly."
-  options:
-  - |-
-    A: the lookup service downloads the month's file from download.db-ip.com at start and monthly, opens it before taking it, and keeps the last good one in a volume: the machine calls out monthly
-  - |-
-    B: the image carries the database, rebuilt monthly by CI, which moves the bundle's pin and makes a release every month
-  lean: A
+  grade: ASSUMED
+  text: |-
+    the geoip image fetches DB-IP's dbip-city-lite-YYYY-MM.mmdb.gz from GEOIP_URL (default https://download.db-ip.com/free/) at start and whenever the month (UTC) is past its file's, opens it as DBIP-City-Lite and verifies it before taking it, and keeps the last good one in a volume at /var/lib/geoip; the machine calls out once a month, retrying from 1 min doubling to 1 h until it gets one
+  history:
+  - at: "2026-12-13T03:41:32Z"
+    field: text
+    was: "How DB-IP's IP to City Lite database reaches the machine, monthly."
+    why: Settled by the owner on 2026-12-13, as P1 built it.
+    from: p1#3
+  - at: "2026-12-13T03:41:32Z"
+    field: grade
+    was: OPEN
+    why: Settled by the owner on 2026-12-13, as P1 built it.
+  - at: "2026-12-13T03:41:32Z"
+    field: options
+    was:
+    - |-
+      A: the lookup service downloads the month's file from download.db-ip.com at start and monthly, opens it before taking it, and keeps the last good one in a volume: the machine calls out monthly
+    - |-
+      B: the image carries the database, rebuilt monthly by CI, which moves the bundle's pin and makes a release every month
+    why: Settled by the owner on 2026-12-13, as P1 built it.
+  - at: "2026-12-13T03:41:32Z"
+    field: lean
+    was: A
+    why: Settled by the owner on 2026-12-13, as P1 built it.
 - id: 8
   grade: ASSUMED
   text: |-
@@ -64,3 +98,58 @@ decisions:
   grade: ASSUMED
   text: |-
     The page shows DB-IP's attribution with a link to db-ip.com, as CC BY 4.0 requires.
+- id: 11
+  grade: ASSUMED
+  text: |-
+    the lookup image is ghcr.io/morzecrew/geoip, images/geoip/ in platform-images, versioned by hand from 0.1.0 as this repository's own program
+  from: p1#4
+- id: 12
+  grade: ASSUMED
+  text: |-
+    the lookup answers for the last X-Forwarded-For entry, the one the proxy in front sets (Caddy sets it to the client's address and drops what an untrusted client sent), and for its peer's address when the header is absent; a last entry that is not an address is refused with 400; its port is published nowhere but to that proxy
+  from: p1#5
+- id: 13
+  grade: ASSUMED
+  text: |-
+    the bundle's Caddy adds Access-Control-Allow-Origin: https://<name> to /where on v4 and v6; the geoip image sets no CORS header and has no origin setting
+  from: p1#6
+- id: 14
+  grade: ASSUMED
+  text: |-
+    /where answers 200 with estimated null until a database is held; with one, estimated always carries source ("DB-IP Lite YYYY-MM") and each of country, region, city and timezone is a string or null when unknown (no record, or a record without it); accept_language is the header verbatim, empty when absent; every answer carries Cache-Control: no-store; another path is 404, another method 405
+  from: p1#7
+- id: 15
+  grade: ASSUMED
+  text: |-
+    the held file's month is the one in the name it was fetched under, kept as /var/lib/geoip/dbip-city-lite-YYYY-MM.mmdb, and source reads DB-IP Lite YYYY-MM from it; build_epoch is not read
+  from: p1#8
+- id: 16
+  grade: ASSUMED
+  text: |-
+    geoip is admitted to platform-images on neither route, on the owner's call made by merging its pull request, and recorded under Admissions on record with that pull request
+  from: p1#9
+- id: 17
+  grade: ASSUMED
+  text: |-
+    the geoip fetch goes through HTTPS_PROXY when the operator sets one, and refuses a file unpacking to more than 1 GiB or taking more than 10 minutes
+  from: p1#15
+- id: 18
+  grade: ASSUMED
+  text: |-
+    geoip healthcheck passes while GET /where answers 200 on GEOIP_PORT, whether or not a database is held
+  from: p1#16
+- id: 19
+  grade: ASSUMED
+  text: |-
+    region is the record's first subdivision's English name and city its city's English name; country is the ISO 3166 code
+  from: p1#17
+- id: 20
+  grade: ASSUMED
+  text: |-
+    the estimate reads /usr/share/zoneinfo/zone1970.tab from the image's floating distroless base, current with the weekly rebuild; the program does not start without it
+  from: p1#18
+declined:
+- from: p1#10
+  at: "2026-12-13T03:41:33Z"
+  why: |-
+    Withdrawn by p1#14: taking a country's own zones first gave a wrong clock where a zone is listed first under another country; row 8 holds as written. Declined by the owner on 2026-12-13.
