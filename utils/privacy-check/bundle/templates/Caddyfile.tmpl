@@ -49,6 +49,8 @@ tests/page.spec.js reads the page's CSP and /where's CORS from this file. */ -}}
 v4.{{ $name }}, v6.{{ $name }} {
 	handle /where {
 		header Access-Control-Allow-Origin https://{{ $name }}
+		# On every answer, a refusal included, once.
+		header >Cache-Control no-store
 		reverse_proxy 127.0.0.1:8643
 	}
 	respond 404

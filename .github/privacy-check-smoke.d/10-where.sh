@@ -34,6 +34,9 @@ jq -e --arg s "DB-IP Lite ${month}" '.where == 1 and .address == "203.0.113.42" 
 	<<<"$(body <<<"${out}")" >/dev/null || die "v4's /where is not the visitor's: ${out}"
 [ "$(header Access-Control-Allow-Origin <<<"${out}")" = "https://${name}" ] || die "v4's /where allows another origin: ${out}"
 [ "$(header Cache-Control <<<"${out}")" = no-store ] || die "v4's /where may be cached: ${out}"
+out=$(get "v4.${name}" 203.0.113.42 /where -X POST)
+grep -q '^HTTP/[0-9.]* 405' <<<"${out}" || die "v4's /where took a POST: $(head -1 <<<"${out}")"
+[ "$(header Cache-Control <<<"${out}")" = no-store ] || die "v4's /where refusal may be cached: ${out}"
 echo "10-where.sh: v4's /where names the visitor's IPv4 address, not a forged one, with its estimate, for the page's origin alone"
 
 out=$(get "v6.${name}" '[2001:db8:a::42]' /where)

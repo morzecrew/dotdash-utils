@@ -73,6 +73,7 @@ Set one with `sudo morzer config set <name>=<value>`.
 | --- | --- | --- |
 | `tls` | `letsencrypt` | `letsencrypt`: certificates for the three names from Let's Encrypt over TLS-ALPN-01, on 443 itself; `internal`: from Caddy's own CA, which no browser trusts, for a test machine only |
 | `geoip_url` | `https://download.db-ip.com/free/` | where the lookup fetches DB-IP's database each month, as `dbip-city-lite-YYYY-MM.mmdb.gz`: DB-IP's, or a mirror of it |
+| `geoip_proxy` | empty | an HTTP proxy the monthly fetch goes through, such as `http://proxy.example.org:3128`; empty, the fetch goes direct |
 
 ## What the page shows
 
@@ -93,8 +94,9 @@ For each family, IPv4 and IPv6:
     - **unknown:** there is no estimate, no timezone in it, or the browser
       does not know the zone.
 - **Not observed,** when that family does not answer. The browser, its
-  network or its exit may have no route over that family, or something
-  stopped the request. It is not proof the family is absent.
+  network or its exit may have no route over that family, something may have
+  stopped the request, or this machine may have no address of that family
+  for the name. It is not proof the family is absent.
 
 **Mixed,** under both, says the IPv4 and IPv6 addresses do not keep the same
 clock: a site that sees both can tell they seem to be in different places.
@@ -123,7 +125,9 @@ gives a page through a STUN server is in dotdash's
   host's, sees every connection to it.
 - **The names are public.** Each certificate goes into the public
   certificate transparency logs, so anyone can learn the three names exist.
-- **Once a month** the machine fetches DB-IP's database from `geoip_url`.
+- **Once a month** the machine fetches DB-IP's database from `geoip_url`,
+  through `geoip_proxy` when it is set. When a fetch fails, the lookup keeps
+  answering from the month it holds, and each estimate names that month.
 
 ## Health
 

@@ -61,6 +61,11 @@ parameters:
     default: https://download.db-ip.com/free/
     description: "Where the lookup fetches DB-IP's IP to City Lite database each month, as dbip-city-lite-YYYY-MM.mmdb.gz: DB-IP's, or a mirror of it"
     services: [geoip]
+  geoip_proxy:
+    type: string
+    default: ""
+    description: "An HTTP proxy the monthly fetch goes through, such as http://proxy.example.org:3128; empty, the fetch goes direct"
+    services: [geoip]
 
 images:
   # Upstream's Caddy with the acme-dns DNS module, as dotdash and acme-dns

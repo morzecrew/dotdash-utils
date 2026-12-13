@@ -73,8 +73,9 @@ services:
       start_period: 5m
       start_interval: 5s
 
-  # Reached by Caddy alone, on loopback: anything that reaches it may name
-  # any address in X-Forwarded-For.
+  # Published on the host's loopback alone, where Caddy reaches it. Anything
+  # else on this machine that reaches it may name any address in
+  # X-Forwarded-For; nothing off the machine reaches it.
   geoip:
     <<: *hardened
     image: ${DOTDASH_PRIVACY_CHECK_IMAGE_GEOIP:?set by morzer}
@@ -86,6 +87,8 @@ services:
     mem_limit: 256m
     environment:
       GEOIP_URL: ${DOTDASH_PRIVACY_CHECK_PARAM_GEOIP_URL:-}
+      # The monthly fetch's proxy, if any: empty is none.
+      HTTPS_PROXY: ${DOTDASH_PRIVACY_CHECK_PARAM_GEOIP_PROXY:-}
     ports:
       - "127.0.0.1:8643:8080/tcp"
     volumes:

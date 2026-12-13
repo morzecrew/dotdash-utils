@@ -234,3 +234,84 @@ entries:
   at: "2026-12-13T12:57:45Z"
   note: |-
     Caddy is platform-images' caddy-acmedns 2.11.9 (upstream's caddy:alpine plus a DNS module left unused), the image dotdash and acme-dns pin, so a machine beside them pulls nothing new. geoip's 256m cap was measured against DB-IP Lite 2026-12 (59 MB gzipped): 186 MB peak with page cache during the fetch, 58 MiB after, no OOM. The rig's fixture is platform-images' images/geoip/src/testdata/fixture.mmdb at 0a006b7, copied, documentation networks only.
+- n: 16
+  decision: 14
+  grade: ASSUMED
+  class: drift
+  at: "2026-12-13T13:04:37Z"
+  attempt: 1
+  claim: |-
+    geoip sets Cache-Control: no-store on its 200 answer alone; its 400, 404 and 405 carry none, where row 14 says every answer carries it. The bundle's Caddy now sets no-store on every /where answer it passes on, so a browser never sees one without it
+  evidence: "../platform-images@0a006b7:images/geoip/src/main.go:173-192"
+  action: departed
+  proposal: |-
+    ASSUMED: /where answers 200 with estimated null until a database is held; with one, estimated always carries source ("DB-IP Lite YYYY-MM") and each of country, region, city and timezone is a string or null when unknown (no record, or a record without it); accept_language is the header verbatim, empty when absent; every answer, a refusal included, carries Cache-Control: no-store, which privacy-check's Caddy also sets on /where; another path is 404, another method 405
+  options:
+  - |-
+    Caddy sets no-store on /where, and geoip 0.1.1 sets it on every answer: the row holds at both layers, the image needs a release
+  - |-
+    Caddy alone: the browser path holds, the image still contradicts its README
+  lean: |-
+    Caddy sets no-store on /where, and geoip 0.1.1 sets it on every answer: the row holds at both layers, the image needs a release
+- n: 17
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-13T13:04:37Z"
+  attempt: 1
+  claim: |-
+    row 2 calls a family that does not answer not observed; a /where that times out after 10 s, answers other than 2xx, or answers a version other than where 1 gives the page no address either, and the page shows each as not observed with its reason
+  evidence: utils/privacy-check/bundle/site/check.js:63-77
+  action: departed
+  proposal: |-
+    ASSUMED: a family is not observed when its /where gives no answer the page reads: no answer within 10 s, a status other than 2xx, a where other than 1, or an answer over the other family; the page names the reason
+  options:
+  - |-
+    all of them not observed, with the reason: one state, no address shown that the page cannot vouch for
+  - "an error state of its own: one more state the row does not name"
+  lean: |-
+    all of them not observed, with the reason: one state, no address shown that the page cannot vouch for
+- n: 18
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-13T13:04:37Z"
+  attempt: 1
+  claim: |-
+    the spec names no morzer floor; requirements.ports with an address, which the loopback port needs, is refused by morzer before 0.18.0
+  evidence: utils/privacy-check/bundle/manifest.yaml:30-33
+  action: decided
+  proposal: |-
+    ASSUMED: privacy-check needs morzer 0.18.0 or later (compatibility.min_manager_version), for requirements.ports by address
+  options:
+  - |-
+    0.18.0 with the loopback port declared: apply refuses a taken 127.0.0.1:8643 before it starts anything
+  - |-
+    0.17.1 without the port declared: older machines install, a taken port fails at compose up
+  lean: |-
+    0.18.0 with the loopback port declared: apply refuses a taken 127.0.0.1:8643 before it starts anything
+- n: 19
+  at: "2026-12-13T13:04:37Z"
+  note: |-
+    Row 17 is applied after all, superseding p2#14: a geoip_proxy parameter, empty by default, is passed to geoip as HTTPS_PROXY, so an operator can send the monthly fetch through a proxy as the row says. The review found the row unmet without it.
+- n: 20
+  at: "2026-12-13T13:04:37Z"
+  note: |-
+    Followed the repository's rule for every Go listener (CHANGELOG 0.1.1): Caddy runs with GODEBUG=multipathtcp=0, geoip's image sets it itself, and a smoke hook checks that neither listens with MPTCP. The spec is silent on it.
+- n: 21
+  decision: 17
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-13T13:07:24Z"
+  attempt: 1
+  claim: |-
+    row 17 has the fetch go through HTTPS_PROXY when the operator sets one, but the bundle gave the operator no way to set it; a geoip_proxy parameter now does
+  evidence: utils/privacy-check/bundle/manifest.yaml:64-68
+  action: departed
+  proposal: |-
+    ASSUMED: the geoip fetch goes through HTTPS_PROXY when the operator sets one, which privacy-check sets from its geoip_proxy parameter (empty by default, the fetch direct), and refuses a file unpacking to more than 1 GiB or taking more than 10 minutes
+  options:
+  - "a geoip_proxy parameter: one setting, the row holds in the bundle"
+  - |-
+    no parameter, geoip_url naming a mirror instead: the row holds in the image alone
+  lean: "a geoip_proxy parameter: one setting, the row holds in the bundle"

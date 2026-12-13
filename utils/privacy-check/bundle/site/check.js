@@ -98,8 +98,8 @@
     show(`${p}address`, 'not observed', 'unknown');
     for (const k of ['country', 'region', 'city', 'timezone', 'source', 'clock']) show(p + k, '—');
     note(`IPv${f} not observed: no answer from v${f}.${location.hostname} (${err.message}). ` +
-      `This browser, its network or its exit may have no IPv${f} route, or something stopped the request. ` +
-      'It is not proof that the family is absent.');
+      `This browser, its network or its exit may have no IPv${f} route, something may have stopped the request, ` +
+      `or this page's machine may have no IPv${f} address for that name. It is not proof that the family is absent.`);
   }
 
   async function run() {
