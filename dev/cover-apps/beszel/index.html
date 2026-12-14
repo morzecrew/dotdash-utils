@@ -1433,14 +1433,18 @@ machine, every morzer command names the one it means with <code>--product</code>
 <h2 id="updating">Updating<a class="headerlink" href="#updating" title="Permanent link">&para;</a></h2>
 <p>Beszel's page tells anyone the version, so an install left behind becomes a
 rare value, and soon a vulnerable one. Each upstream release reaches a relay
-in three steps: Renovate's pull request moves the pin (merge it once its
-smoke install passes), main publishes the bundle on the dev channel, and a
+in three steps: Renovate's pull request moves the pin (when the image's tag
+moved, raise the app's generation in it, as its failing check says; merge it
+once its checks pass), main publishes the bundle on the dev channel, and a
 release tag puts it on <code>stable</code>. Then, on each machine:</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>morzer<span class="w"> </span>--product<span class="w"> </span>beszel<span class="w"> </span>update<span class="w">      </span><span class="c1"># the newest stable release</span>
 </code></pre></div>
-<p>PocketBase migrates the database forward as Beszel starts, and an older
-release doesn't promise to start on it, so <code>rollback</code> refuses: the way back
-is the backup morzer took before the update, which the refusal names
+<p>A release that keeps Beszel's image installs unattended where the machine
+allows it, and <code>rollback</code> from it goes back to the release before.
+PocketBase migrates the database forward as Beszel starts, and an older
+release doesn't promise to start on it, so a release that moves the image
+waits for <code>morzer update</code>, and <code>rollback</code> from it refuses: the way back is
+the backup morzer took before the update, which the refusal names
 (<code>morzer restore</code>).</p>
 <p>To remove it, point the site back at its own page first, then remove the
 installation. <code>installation list</code> shows its id. The data volume stays unless
