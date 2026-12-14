@@ -34,8 +34,9 @@ decisions:
   - ".github/generation.sh"
   - ".github/workflows/pr.yml"
 - id: 4
-  grade: OPEN
-  text: "What raises an app's generation by one."
+  grade: ASSUMED
+  text: |-
+    An app's generation rises by one when a pull request changes any of its images entries' repo:tag; a digest-only change (the same tag, rebuilt) keeps it, so Renovate's weekly digest rebuilds install unattended.
   paths:
   - cover-apps/uptime-kuma/bundle/manifest.yaml
   - cover-apps/gotify/bundle/manifest.yaml
@@ -43,14 +44,32 @@ decisions:
   - cover-apps/beszel/bundle/manifest.yaml
   - ".github/generation.sh"
   - ".github/workflows/pr.yml"
-  options:
-  - |-
-    A: a change of any images entry's repo:tag; a digest-only change (same tag, rebuilt) keeps the generation. Costs: trusts upstream not to retag a version over code that migrates.
-  - |-
-    B: any change of an images line, digest included. Costs: Renovate's weekly digest rebuilds would make most releases need an operator again.
-  - |-
-    C: only an upstream release whose notes say it migrates. Costs: a person reads every bump, and a miss installs a migration unattended.
-  lean: A
+  history:
+  - at: "2026-12-14T15:47:24Z"
+    field: text
+    was: "What raises an app's generation by one."
+    why: The owner chose option A on 2026-12-14.
+  - at: "2026-12-14T15:47:24Z"
+    field: grade
+    was: OPEN
+    why: |-
+      Settled by the owner on 2026-12-14: option A, a tag change raises the generation.
+  - at: "2026-12-14T15:47:24Z"
+    field: options
+    was:
+    - |-
+      A: a change of any images entry's repo:tag; a digest-only change (same tag, rebuilt) keeps the generation. Costs: trusts upstream not to retag a version over code that migrates.
+    - |-
+      B: any change of an images line, digest included. Costs: Renovate's weekly digest rebuilds would make most releases need an operator again.
+    - |-
+      C: only an upstream release whose notes say it migrates. Costs: a person reads every bump, and a miss installs a migration unattended.
+    why: |-
+      Settled by the owner on 2026-12-14: option A, a tag change raises the generation.
+  - at: "2026-12-14T15:47:24Z"
+    field: lean
+    was: A
+    why: |-
+      Settled by the owner on 2026-12-14: option A, a tag change raises the generation.
 - id: 5
   grade: ASSUMED
   text: |-
@@ -96,9 +115,9 @@ decisions:
   - cover-apps/memos/bundle/manifest.yaml
   - cover-apps/beszel/bundle/manifest.yaml
 - id: 10
-  grade: OPEN
+  grade: ASSUMED
   text: |-
-    How a machine on a release that declares no generation is kept from crossing an image move unattended, which morzer 0.26 does not compare (an installed release with no database_schema_max passes the schema half of its gate).
+    A machine on a release that declares no generation is kept from crossing an image move unattended by upgrade_from floors, which morzer applies to attended and unattended updates and --force does not bypass: at generation 1, gotify '>=0.4.1' and uptime-kuma '>=0.1.2', none for beszel and memos; from generation 2, '>=K', set by the pull request that raises the app to 2, and generation.sh fails a manifest above generation 1 that declares no upgrade_from. The morzer change that would close the gap itself is asked in morzer#789.
   paths:
   - cover-apps/uptime-kuma/bundle/manifest.yaml
   - cover-apps/gotify/bundle/manifest.yaml
@@ -106,14 +125,33 @@ decisions:
   - cover-apps/beszel/bundle/manifest.yaml
   - ".github/generation.sh"
   - ".github/workflows/pr.yml"
-  options:
-  - |-
-    A: upgrade_from floors, which morzer applies to attended and unattended updates and --force does not bypass. At generation 1: gotify '>=0.4.1', uptime-kuma '>=0.1.2', none for beszel and memos. From generation 2: '>=K', set by the pull request that raises the app to 2; generation.sh also fails a manifest whose generation is above 1 and that declares no upgrade_from. Costs: a machine below a floor updates in two attended steps (morzer update --to the floor's release first); the line stays in every later manifest.
-  - |-
-    B: a morzer change that counts a release declaring no database_schema_max as unable to read a known schema, and min_manager_version raised to the morzer that has it. Costs: P1 waits on a morzer release and on every machine's morzer; K then needs an operator once on every machine.
-  - |-
-    C: accept the gap. Costs: breaks row 3 for gotify before 0.4.1, uptime-kuma before 0.1.2, and any machine that has not run K when a later release moves an image.
-  lean: A, with B filed so a later spec can retire the floors
+  history:
+  - at: "2026-12-14T15:47:24Z"
+    field: text
+    was: |-
+      How a machine on a release that declares no generation is kept from crossing an image move unattended, which morzer 0.26 does not compare (an installed release with no database_schema_max passes the schema half of its gate).
+    why: The owner chose option A on 2026-12-14, with the morzer issue filed.
+  - at: "2026-12-14T15:47:24Z"
+    field: grade
+    was: OPEN
+    why: |-
+      Settled by the owner on 2026-12-14: option A, upgrade_from floors, and morzer#789 filed.
+  - at: "2026-12-14T15:47:24Z"
+    field: options
+    was:
+    - |-
+      A: upgrade_from floors, which morzer applies to attended and unattended updates and --force does not bypass. At generation 1: gotify '>=0.4.1', uptime-kuma '>=0.1.2', none for beszel and memos. From generation 2: '>=K', set by the pull request that raises the app to 2; generation.sh also fails a manifest whose generation is above 1 and that declares no upgrade_from. Costs: a machine below a floor updates in two attended steps (morzer update --to the floor's release first); the line stays in every later manifest.
+    - |-
+      B: a morzer change that counts a release declaring no database_schema_max as unable to read a known schema, and min_manager_version raised to the morzer that has it. Costs: P1 waits on a morzer release and on every machine's morzer; K then needs an operator once on every machine.
+    - |-
+      C: accept the gap. Costs: breaks row 3 for gotify before 0.4.1, uptime-kuma before 0.1.2, and any machine that has not run K when a later release moves an image.
+    why: |-
+      Settled by the owner on 2026-12-14: option A, upgrade_from floors, and morzer#789 filed.
+  - at: "2026-12-14T15:47:24Z"
+    field: lean
+    was: A, with B filed so a later spec can retire the floors
+    why: |-
+      Settled by the owner on 2026-12-14: option A, upgrade_from floors, and morzer#789 filed.
 - id: 11
   grade: ASSUMED
   text: |-
