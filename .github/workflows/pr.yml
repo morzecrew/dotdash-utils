@@ -1,7 +1,7 @@
 # A pull request's bundles, each it touches built and smoke-tested
-# (_bundle.yml), never published. Each signs with a key made in the job: the
-# dev and release keys are never given to a pull request. The jobs are
-# bundle-ci's.
+# (_bundle.yml), never published, and the data generations it leaves checked
+# (generation.sh). Each signs with a key made in the job: the dev and release
+# keys are never given to a pull request. The bundle jobs are bundle-ci's.
 name: pr
 
 on:
@@ -10,6 +10,7 @@ on:
       - cover-apps/*/bundle/**
       - utils/*/bundle/**
       - .github/*smoke.d/**
+      - .github/generation.sh
       - .github/workflows/pr.yml
       - .github/workflows/_bundle.yml
       - .github/workflows/_main.yml
@@ -59,6 +60,21 @@ jobs:
           done)
           bundles=$(tr ' ' '\n' <<<"${names}" | jq -Rnc --arg all "${all}" '[inputs] | unique | map(select(IN($all | splits(" "))))')
           echo "bundles=${bundles}" | tee -a "${GITHUB_OUTPUT}"
+
+  # An image move that leaves its app's data generation where it was, and the
+  # other ways a generation goes wrong: .github/generation.sh, on the merge
+  # commit against its first parent, the base branch.
+  generation:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: bash .github/generation.sh
 
   bundle:
     needs: changes

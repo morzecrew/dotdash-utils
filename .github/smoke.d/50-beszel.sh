@@ -20,4 +20,10 @@ role=$(jq -n --arg p "${pass}" '{identity: "admin@example.com", password: $p}' \
 	| get -H 'Content-Type: application/json' -d @- "http://${ip}:8090/api/collections/users/auth-with-password" \
 	| jq -r .record.role)
 [ "${role}" = admin ] || die "the account does not sign in as an admin"
-echo "beszel: login page, first run closed, the account signs in"
+# The data generation morzer recorded from hooks/migrate, as the manifest
+# declares it.
+release=$(sudo morzer status --json | jq -c .data.current_release)
+want=$(sudo sed -n 's/^  database_schema_produces: *\([0-9][0-9]*\).*/\1/p' "$(jq -r .root <<<"${release}")/manifest.yaml")
+got=$(jq -r '.schema_at_install // "none"' <<<"${release}")
+[ "${got}" = "${want:-none declared}" ] || die "morzer recorded generation ${got}, and the manifest declares ${want:-none}"
+echo "beszel: login page, first run closed, the account signs in, generation ${got}"

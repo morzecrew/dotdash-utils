@@ -14,3 +14,9 @@ if [ "$(grep -c '' "$file")" -ne 1 ] || ! grep -Eq '^USER_PASSWORD=[A-Za-z0-9+/=
 	exit 1
 fi
 echo "password_env holds the account's password"
+# Then the release's data generation, its database_schema_produces, on fd 3,
+# so morzer records the generation the data is at and refuses a rollback
+# across a raise. PocketBase migrates the database as Beszel starts.
+n=$(sed -n 's/^  database_schema_produces: *\([0-9][0-9]*\).*/\1/p' manifest.yaml)
+[ -n "${n}" ] || { echo "manifest.yaml declares no database_schema_produces" >&2; exit 1; }
+printf '{"schema_version":%s}' "${n}" >&3
