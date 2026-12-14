@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-14
+
 ### Changed
 
 - **uptime-kuma**, **gotify**, **memos**, **beszel**: a release that keeps the app's image installs unattended where the machine allows it; one that moves it waits for `morzer update`, and `rollback` from it refuses, naming the backup to restore. An update needs gotify 0.4.1 or uptime-kuma 0.1.2 installed first.
@@ -93,7 +95,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **acme-dns**: an acme-dns server for the DNS-01 checks of dotdash's wildcard certificates, taking new registrations only while `registration` is on. An install of `dotdash-acme-dns` moves here with its registrations, once it trusts this repository's key.
 
-[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/morzecrew/dotdash-utils/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/morzecrew/dotdash-utils/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/morzecrew/dotdash-utils/compare/v0.4.0...v0.4.1
