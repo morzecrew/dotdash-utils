@@ -1,0 +1,139 @@
+# telltale: the graded decision rows of spec 0003. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 3
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    uptime-kuma, gotify, memos and beszel each declare a data generation N, an integer starting at 1, as compatibility.database_schema_produces: N and compatibility.database_schema_max: N, always equal; database_schema_min is not declared, and database: none is removed (morzer refuses the schema fields beside it).
+  paths:
+  - cover-apps/uptime-kuma/bundle/manifest.yaml
+  - cover-apps/gotify/bundle/manifest.yaml
+  - cover-apps/memos/bundle/manifest.yaml
+  - cover-apps/beszel/bundle/manifest.yaml
+- id: 2
+  grade: ASSUMED
+  text: |-
+    The four declare compatibility.rollback_safe: true in every release from the first that declares a generation; what holds an image move for an operator is the generation, not rollback_safe.
+  paths:
+  - cover-apps/uptime-kuma/bundle/manifest.yaml
+  - cover-apps/gotify/bundle/manifest.yaml
+  - cover-apps/memos/bundle/manifest.yaml
+  - cover-apps/beszel/bundle/manifest.yaml
+- id: 3
+  grade: LOCKED
+  text: |-
+    A release of uptime-kuma, gotify, memos or beszel whose image moved never installs unattended over an earlier release of the same app, however many releases the update skips; a release that keeps the image keeps the generation and installs unattended where the machine allows it. Whatever replaces the generation must keep both halves.
+  paths:
+  - cover-apps/uptime-kuma/bundle/manifest.yaml
+  - cover-apps/gotify/bundle/manifest.yaml
+  - cover-apps/memos/bundle/manifest.yaml
+  - cover-apps/beszel/bundle/manifest.yaml
+  - ".github/generation.sh"
+  - ".github/workflows/pr.yml"
+- id: 4
+  grade: OPEN
+  text: "What raises an app's generation by one."
+  paths:
+  - cover-apps/uptime-kuma/bundle/manifest.yaml
+  - cover-apps/gotify/bundle/manifest.yaml
+  - cover-apps/memos/bundle/manifest.yaml
+  - cover-apps/beszel/bundle/manifest.yaml
+  - ".github/generation.sh"
+  - ".github/workflows/pr.yml"
+  options:
+  - |-
+    A: a change of any images entry's repo:tag; a digest-only change (same tag, rebuilt) keeps the generation. Costs: trusts upstream not to retag a version over code that migrates.
+  - |-
+    B: any change of an images line, digest included. Costs: Renovate's weekly digest rebuilds would make most releases need an operator again.
+  - |-
+    C: only an upstream release whose notes say it migrates. Costs: a person reads every bump, and a miss installs a migration unattended.
+  lean: A
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Each of the four declares operations.migrate {kind: hook, command: ["hooks/migrate"], timeout: 30s}. The hook reads N from its release's own manifest.yaml (the line '  database_schema_produces: N'), writes {"schema_version":N} to fd 3, exits 0, and exits 1 with 'manifest.yaml declares no database_schema_produces' on stderr when the line is missing. It migrates nothing. beszel's existing hook keeps its password_env check before the report; uptime-kuma, gotify and memos get a new hook. Without it morzer records no schema, and rollback_safe: true would let morzer rollback and a failed update start an older image on migrated data.
+  paths:
+  - cover-apps/uptime-kuma/bundle/manifest.yaml
+  - cover-apps/gotify/bundle/manifest.yaml
+  - cover-apps/memos/bundle/manifest.yaml
+  - cover-apps/beszel/bundle/manifest.yaml
+  - cover-apps/uptime-kuma/bundle/hooks/migrate
+  - cover-apps/gotify/bundle/hooks/migrate
+  - cover-apps/memos/bundle/hooks/migrate
+  - cover-apps/beszel/bundle/hooks/migrate
+- id: 6
+  grade: ASSUMED
+  text: |-
+    .github/generation.sh, run by a job in .github/workflows/pr.yml on every pull request that touches a bundle, compares each bundle manifest that declares database_schema_produces at the pull request's base and head, and fails when: an images entry's repo:tag moved (digest ignored) and the generation is not the base's plus one; the generation went down or was removed; database_schema_produces and database_schema_max differ; the base declared no generation and an image moved. The message for the first: '<bundle>: its image moved from <old> to <new>, so its generation (database_schema_produces and database_schema_max) goes from <n> to <n+1>'.
+  paths:
+  - ".github/generation.sh"
+  - ".github/workflows/pr.yml"
+- id: 7
+  grade: ASSUMED
+  text: |-
+    A person raises the generation with a commit on Renovate's pull request branch; Renovate is not configured to do it (hosted Renovate runs no post-upgrade commands). The failing check is what stops the image move merging without it.
+  paths:
+  - renovate.json
+- id: 8
+  grade: ASSUMED
+  text: |-
+    A bundle change that leaves data the previous release of the app cannot read (a setup script, a config file the app migrates, a compose change to its storage) raises the generation by one too, by hand; the check sees images only.
+  paths:
+  - cover-apps/uptime-kuma/bundle/manifest.yaml
+  - cover-apps/gotify/bundle/manifest.yaml
+  - cover-apps/memos/bundle/manifest.yaml
+  - cover-apps/beszel/bundle/manifest.yaml
+- id: 9
+  grade: ASSUMED
+  text: |-
+    The first release that declares generations (K; 0.7.0 if P1 ships in the release after 0.6.0) keeps each app's image as in 0.6.0 (uptime-kuma 2.5.13-slim-rootless, gotify 3.2.0, memos 26.11.3, beszel 0.21.2) and declares generation 1; no image move merges between P1 and K's tag. Installed releases declare no database_schema_max, so morzer's gate does not compare and K installs unattended over every installed release its floors admit.
+  paths:
+  - cover-apps/uptime-kuma/bundle/manifest.yaml
+  - cover-apps/gotify/bundle/manifest.yaml
+  - cover-apps/memos/bundle/manifest.yaml
+  - cover-apps/beszel/bundle/manifest.yaml
+- id: 10
+  grade: OPEN
+  text: |-
+    How a machine on a release that declares no generation is kept from crossing an image move unattended, which morzer 0.26 does not compare (an installed release with no database_schema_max passes the schema half of its gate).
+  paths:
+  - cover-apps/uptime-kuma/bundle/manifest.yaml
+  - cover-apps/gotify/bundle/manifest.yaml
+  - cover-apps/memos/bundle/manifest.yaml
+  - cover-apps/beszel/bundle/manifest.yaml
+  - ".github/generation.sh"
+  - ".github/workflows/pr.yml"
+  options:
+  - |-
+    A: upgrade_from floors, which morzer applies to attended and unattended updates and --force does not bypass. At generation 1: gotify '>=0.4.1', uptime-kuma '>=0.1.2', none for beszel and memos. From generation 2: '>=K', set by the pull request that raises the app to 2; generation.sh also fails a manifest whose generation is above 1 and that declares no upgrade_from. Costs: a machine below a floor updates in two attended steps (morzer update --to the floor's release first); the line stays in every later manifest.
+  - |-
+    B: a morzer change that counts a release declaring no database_schema_max as unable to read a known schema, and min_manager_version raised to the morzer that has it. Costs: P1 waits on a morzer release and on every machine's morzer; K then needs an operator once on every machine.
+  - |-
+    C: accept the gap. Costs: breaks row 3 for gotify before 0.4.1, uptime-kuma before 0.1.2, and any machine that has not run K when a later release moves an image.
+  lean: A, with B filed so a later spec can retire the floors
+- id: 11
+  grade: ASSUMED
+  text: |-
+    Rollback, from the recorded generation: from a release that kept it, morzer rollback returns to the previous release's containers on the same data; from one that raised it, morzer refuses (the recorded generation is above the previous release's database_schema_max; --force does not bypass) and names the newest backup, the pre-update one, for morzer restore; a failed update that raised it stops at requires-manual-intervention instead of starting the previous containers. The bundles add nothing for this beyond rows 1 and 5.
+- id: 12
+  grade: ASSUMED
+  text: |-
+    The Updating section of the uptime-kuma, gotify, memos and beszel docs pages says: a release that keeps the app's image installs unattended where the machine allows it; one that moves the image waits for morzer update, and rollback from it refuses and names the backup for morzer restore. The changelog entry says the same and names the floors.
+  paths:
+  - pages/docs/cover-apps/uptime-kuma.md
+  - pages/docs/cover-apps/gotify.md
+  - pages/docs/cover-apps/memos.md
+  - pages/docs/cover-apps/beszel.md
+  - CHANGELOG.md
+- id: 13
+  grade: ASSUMED
+  text: |-
+    Each of the four apps' smokes, after install, reads morzer status --json and fails unless current_release.schema_at_install equals the manifest's database_schema_produces.
+  paths:
+  - ".github/smoke.d/30-uptime-kuma.sh"
+  - ".github/smoke.d/50-beszel.sh"
+  - ".github/smoke.d/70-gotify.sh"
+  - ".github/smoke.d/81-memos.sh"
