@@ -161,18 +161,22 @@ day by day.
 ## Updating
 
 Each upstream release reaches a server in three steps: Renovate's pull
-request moves the pin (merge it once its smoke install passes), main
-publishes the bundle on the dev channel, and a release tag puts it on
+request moves the pin (when the image's tag moved, raise the app's
+generation in it, as its failing check says; merge it once its checks pass),
+main publishes the bundle on the dev channel, and a release tag puts it on
 `stable`. Then, on each machine:
 
 ```sh
 sudo morzer --product uptime-kuma update      # the newest stable release
 ```
 
+A release that keeps Uptime Kuma's image installs unattended where the
+machine allows it, and `rollback` from it goes back to the release before.
 Uptime Kuma migrates its database forward as it starts, and an older release
-won't start on a database a newer one migrated, so `rollback` refuses: the
-way back is the backup morzer took before the update, which the refusal
-names (`morzer restore`).
+won't start on a database a newer one migrated, so a release that moves the
+image waits for `morzer update`, and `rollback` from it refuses: the way back
+is the backup morzer took before the update, which the refusal names
+(`morzer restore`).
 
 To remove it, point the site back at its own page first, then remove the
 installation. `installation list` shows its id. The data volume stays unless

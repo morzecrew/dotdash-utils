@@ -25,7 +25,7 @@ decisions:
 - id: 3
   grade: LOCKED
   text: |-
-    A release of uptime-kuma, gotify, memos or beszel whose image moved never installs unattended over an earlier release of the same app, however many releases the update skips; a release that keeps the image keeps the generation and installs unattended where the machine allows it. Whatever replaces the generation must keep both halves.
+    Wherever morzer's unattended gate runs (not on a dev installation, nor under sync.allow_release=ungated, where morzer skips it for every release), a release of uptime-kuma, gotify, memos or beszel whose image moved never installs unattended over an earlier release of the same app, however many releases the update skips; a release that keeps the image keeps the generation and installs unattended where the machine allows it. Whatever replaces the generation must keep both halves.
   paths:
   - cover-apps/uptime-kuma/bundle/manifest.yaml
   - cover-apps/gotify/bundle/manifest.yaml
@@ -33,10 +33,17 @@ decisions:
   - cover-apps/beszel/bundle/manifest.yaml
   - ".github/generation.sh"
   - ".github/workflows/pr.yml"
+  history:
+  - at: "2026-12-14T16:11:36Z"
+    field: text
+    was: |-
+      A release of uptime-kuma, gotify, memos or beszel whose image moved never installs unattended over an earlier release of the same app, however many releases the update skips; a release that keeps the image keeps the generation and installs unattended where the machine allows it. Whatever replaces the generation must keep both halves.
+    why: |-
+      P1 (p1#9) found morzer skips its unattended gate on dev installations and under sync.allow_release=ungated, before this spec as after it; the owner chose to scope the wording on 2026-12-14.
 - id: 4
   grade: ASSUMED
   text: |-
-    An app's generation rises by one when a pull request changes any of its images entries' repo:tag; a digest-only change (the same tag, rebuilt) keeps it, so Renovate's weekly digest rebuilds install unattended.
+    An app's generation rises by one when a pull request changes its images entries' set of name=repo:tag pairs: a changed tag, an entry added or an entry removed; a digest-only change keeps it.
   paths:
   - cover-apps/uptime-kuma/bundle/manifest.yaml
   - cover-apps/gotify/bundle/manifest.yaml
@@ -70,6 +77,13 @@ decisions:
     was: A
     why: |-
       Settled by the owner on 2026-12-14: option A, a tag change raises the generation.
+  - at: "2026-12-14T16:11:31Z"
+    field: text
+    was: |-
+      An app's generation rises by one when a pull request changes any of its images entries' repo:tag; a digest-only change (the same tag, rebuilt) keeps it, so Renovate's weekly digest rebuilds install unattended.
+    why: |-
+      P1: an added or removed images entry is an image move too; accepted by the owner on 2026-12-14.
+    from: p1#2
 - id: 5
   grade: ASSUMED
   text: |-
@@ -93,9 +107,17 @@ decisions:
 - id: 7
   grade: ASSUMED
   text: |-
-    A person raises the generation with a commit on Renovate's pull request branch; Renovate is not configured to do it (hosted Renovate runs no post-upgrade commands). The failing check is what stops the image move merging without it.
+    The pr workflow's generation job is a required status check on main (a ruleset the owner sets); until then a person reads its result before merging Renovate's image pull request.
   paths:
   - renovate.json
+  history:
+  - at: "2026-12-14T16:11:31Z"
+    field: text
+    was: |-
+      A person raises the generation with a commit on Renovate's pull request branch; Renovate is not configured to do it (hosted Renovate runs no post-upgrade commands). The failing check is what stops the image move merging without it.
+    why: |-
+      P1 found main has no ruleset; the owner chose to add one requiring the generation check, 2026-12-14.
+    from: p1#7
 - id: 8
   grade: ASSUMED
   text: |-
@@ -175,3 +197,8 @@ decisions:
   - ".github/smoke.d/50-beszel.sh"
   - ".github/smoke.d/70-gotify.sh"
   - ".github/smoke.d/81-memos.sh"
+- id: 14
+  grade: ASSUMED
+  text: |-
+    generation.sh checks each bundle manifest present at the pull request's head; a bundle new there is compared with nothing, and one deleted ships no release and is not checked.
+  from: p1#8

@@ -1,6 +1,6 @@
 # Spec 0003 — Unattended updates for stateful cover apps
 
-- **Status:** 📝 Draft
+- **Status:** ✅ Complete. P1 (the generation, migrate hooks and CI check for the four apps) shipped 2026-12-14 in #58; unreleased.
 - **Scope:** Lets a release of uptime-kuma, gotify, memos or beszel install
   without an operator when it keeps the app's image, and keeps a release that
   moves the image waiting for one. Each of the four declares a data

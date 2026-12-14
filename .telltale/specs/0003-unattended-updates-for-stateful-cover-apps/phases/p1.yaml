@@ -1,0 +1,112 @@
+# telltale: the log of phase 1 of spec 0003: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 3
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-14T15:51:44Z"
+  plan: |-
+    Files: (1) cover-apps/{uptime-kuma,gotify,memos,beszel}/bundle/manifest.yaml: compatibility at generation 1 (produces=max=1, no min), rollback_safe true, database: none removed, operations.migrate hook 30s added to the three without one; upgrade_from '>=0.4.1' gotify, '>=0.1.2' uptime-kuma, none for beszel/memos (rows 1, 2, 5, 9, 10). (2) cover-apps/{uptime-kuma,gotify,memos}/bundle/hooks/migrate new, beszel's hooks/migrate gains the fd-3 report after its password check (row 5). (3) .github/generation.sh new: compares every cover-apps/*/bundle and utils/*/bundle manifest present at head with the base (default HEAD^1 vs HEAD, the merge commit as pr.yml's changes job does), checks 1-5 of design 5.3 with row 6's message (rows 3, 4, 6, 10). (4) .github/workflows/pr.yml: a generation job (checkout fetch-depth 2, run the script), and .github/generation.sh added to the paths so a change to the check runs it (row 6). (5) .github/smoke.d/{30-uptime-kuma,50-beszel,70-gotify,81-memos}.sh: after install, read sudo morzer status --json current_release, compare schema_at_install with the database_schema_produces of the manifest under current_release.root (row 13). (6) pages/docs/cover-apps/{uptime-kuma,gotify,memos,beszel}.md Updating sections and one CHANGELOG [Unreleased] entry naming the floors (row 12). renovate.json unchanged (row 7). Unsettled, decided here: (a) an images entry added or removed counts as a tag move, not only a changed repo:tag (row 4's reach); (b) generation.sh and the hook read the fixed manifest shape with sed/awk (as row 5's hook does) instead of yq; (c) the smoke takes the expected value from the installed release root's manifest. None load-bearing enough to stop: spec is ready.
+- n: 2
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-14T15:51:49Z"
+  attempt: 1
+  claim: |-
+    Row 4 names a changed repo:tag of an images entry, and says nothing of an entry added to or removed from images; the four bundles have one entry each today
+  evidence: cover-apps/gotify/bundle/manifest.yaml:44-45
+  action: departed
+  proposal: |-
+    ASSUMED: An app's generation rises by one when a pull request changes its images entries' set of name=repo:tag pairs: a changed tag, an entry added or an entry removed; a digest-only change keeps it.
+  options:
+  - |-
+    added or removed entries count as a move: a new image beside the app may change its data, so it waits for an operator once
+  - |-
+    only a changed tag of an entry present at both: an added sidecar image (a database, say) installs unattended over data it may migrate
+  lean: added or removed entries count as a move
+- n: 3
+  at: "2026-12-14T15:55:02Z"
+  note: |-
+    Design 6's generation.sh runs, on scratch commits over this branch's manifests (generation 1): gotify's image moved 3.2.0 -> 3.3.0 without the bump, exit 1: 'gotify: its image moved from docker.io/gotify/server:3.2.0 to docker.io/gotify/server:3.3.0, so its generation (database_schema_produces and database_schema_max) goes from 1 to 2'. The bump to 2 without upgrade_from, exit 1 on check 5. The bump to 2 with upgrade_from '>=0.7.0', exit 0. Also: origin/main -> this branch (first declaration, no move) exit 0; beszel digest-only exit 0; memos image moved in the first declaring release exit 1 (check 4); produces 0 vs max 1 and down from 1 to 0 exit 1 (checks 2, 3); generation removed exit 1; an images entry added exit 1 (p1#2).
+- n: 4
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-14T15:55:11Z"
+  attempt: 1
+  claim: |-
+    Row 3 held: the four declare generation 1 with rollback_safe true, keep 0.6.0's images, and generation.sh fails a pull request whose image tag moves without the raise to base+1 (runs in p1#3, on scratch commits; no committed test drives the failure path, the pr.yml job runs it on every pull request)
+  evidence: ".github/generation.sh:66-76"
+  action: decided
+- n: 5
+  decision: 10
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-14T15:55:11Z"
+  attempt: 1
+  claim: |-
+    Floors as the row states: gotify upgrade_from '>=0.4.1', uptime-kuma '>=0.1.2', none for beszel and memos; generation.sh fails a manifest above generation 1 with no upgrade_from (check 5, run in p1#3). Checked against the tags: gotify 3.2.0 from v0.4.1, uptime-kuma 2.5.13-slim-rootless from v0.1.2
+  evidence: cover-apps/gotify/bundle/manifest.yaml:42-44
+  action: decided
+- n: 6
+  decision: 13
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-14T15:55:11Z"
+  attempt: 1
+  claim: |-
+    Each of the four smokes reads sudo morzer status --json, takes the manifest under current_release.root, and dies unless schema_at_install equals its database_schema_produces; the jq/sed logic dry-run locally on a fake status (1 passes, absent fails); the rig run is CI's
+  evidence: ".github/smoke.d/70-gotify.sh:24-29"
+  action: decided
+- n: 7
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-14T16:02:10Z"
+  attempt: 1
+  claim: |-
+    Row 7 relies on the failing check to stop an image move merging, but main has no branch protection and no ruleset, so a red generation job blocks no merge; making it a required check is a repository setting, not a file this phase can change
+  evidence: "`gh api repos/morzecrew/dotdash-utils/rules/branches/main` []"
+  action: departed
+  proposal: |-
+    ASSUMED: The pr workflow's generation job is a required status check on main (a ruleset the owner sets); until then a person reads its result before merging Renovate's image pull request.
+  options:
+  - |-
+    the owner adds a ruleset requiring the generation check: one setting, and every pull request that touches a bundle waits on it
+  - |-
+    leave it advisory: the docs' Updating sections and the red check tell the person who merges, and a miss installs an image move unattended
+  lean: the owner adds a ruleset requiring the generation check
+- n: 8
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-14T16:02:20Z"
+  attempt: 1
+  claim: |-
+    Row 6 says it compares each manifest at base and head, and is silent on a manifest present at only one: the build checks manifests present at the head, so a bundle new at the head is compared with nothing (any generation, upgrade_from needed above 1) and a bundle gone from the head is not checked
+  evidence: ".github/generation.sh:1-6"
+  action: departed
+  proposal: |-
+    ASSUMED: generation.sh checks each bundle manifest present at the pull request's head; a bundle new there is compared with nothing, and one deleted ships no release and is not checked.
+  options:
+  - |-
+    head only: a deleted app's pull request passes; a bundle moved to a new folder under the same product name escapes the comparison
+  - |-
+    base and head: a deleted stateful app fails as a removed generation and needs an override on every removal
+  lean: head only
+- n: 9
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-14T16:02:24Z"
+  attempt: 1
+  claim: |-
+    Row 3 holds wherever morzer's unattended gate runs; morzer skips it for every release on a mode: dev installation and under sync.allow_release=ungated, before and after P1 alike (rollback_safe: false held nothing there either), so the row's 'never' is scoped by those machine opt-outs, as design 3 scopes the gate
+  evidence: "../morzer@7ea7fa544989:internal/lifecycle/ops/sync_release.go:191"
+  action: decided
+- n: 10
+  at: "2026-12-14T16:02:32Z"
+  review: |-
+    9 findings: 3 fixed (docs name the generation step, hooks print nothing beyond fd 3, generation.sh header says head-only), 4 logged (p1#7, p1#8 for two, p1#9), 3 already logged (p1#1, p1#2)

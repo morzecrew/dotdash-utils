@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **uptime-kuma**, **gotify**, **memos**, **beszel**: a release that keeps the app's image installs unattended where the machine allows it; one that moves it waits for `morzer update`, and `rollback` from it refuses, naming the backup to restore. An update needs gotify 0.4.1 or uptime-kuma 0.1.2 installed first.
+
 ## [0.6.0] - 2026-12-13
 
 ### Added

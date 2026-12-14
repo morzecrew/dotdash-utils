@@ -29,4 +29,10 @@ s.once("loginRequired", async () => {
 });
 setTimeout(() => { console.log("no answer"); process.exit(0); }, 20000);')
 [ "${setup}" = "false false" ] || die "the first-run setup is open: needSetup, setup ok = ${setup}"
-echo "uptime-kuma: the status page at /, setup closed"
+# The data generation morzer recorded from hooks/migrate, as the manifest
+# declares it.
+release=$(sudo morzer status --json | jq -c .data.current_release)
+want=$(sudo sed -n 's/^  database_schema_produces: *\([0-9][0-9]*\).*/\1/p' "$(jq -r .root <<<"${release}")/manifest.yaml")
+got=$(jq -r '.schema_at_install // "none"' <<<"${release}")
+[ "${got}" = "${want:-none declared}" ] || die "morzer recorded generation ${got}, and the manifest declares ${want:-none}"
+echo "uptime-kuma: the status page at /, setup closed, generation ${got}"

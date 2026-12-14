@@ -21,10 +21,10 @@ secrets:
   render_to: /run/beszel/secrets
   schema: secrets.schema.yaml
 operations:
-  # Not a migration: the check, before every start, that the account Beszel
-  # makes at its first start gets a password (hooks/migrate). So no
-  # `database: none`, which refuses any migrate step; as rollback_safe is
-  # false, no update was unattended anyway.
+  # Not a migration, which PocketBase runs as Beszel starts: the check, before
+  # every start, that the account Beszel makes at its first start gets a
+  # password, and the report of the generation, so morzer records it
+  # (hooks/migrate).
   migrate:
     kind: hook
     command: ["hooks/migrate"]
@@ -34,8 +34,14 @@ compatibility:
   # The image below is upstream's, pinned here and moved by Renovate, never by
   # bundle-ci's pin.sh: this is what a release declares. Beszel's PocketBase
   # migrates its database forward as it starts, and an older release does not
-  # promise to start on a database a newer one migrated.
-  rollback_safe: false
+  # promise to start on a database a newer one migrated. So its data
+  # generation goes up by one with every move of the image's tag (spec 0003;
+  # .github/generation.sh checks it): morzer installs a release unattended
+  # only at the installed one's generation or lower, and refuses a rollback
+  # across a raise.
+  rollback_safe: true
+  database_schema_produces: 1
+  database_schema_max: 1
 requirements:
   architectures: [amd64, arm64]
   tools:

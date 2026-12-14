@@ -21,4 +21,10 @@ user=$(sudo docker exec "${app}" sh -c \
 code=$(get -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' \
 	-d '{"name":"smoke","pass":"Smoke-Test-Password-1"}' http://localhost:8080/user)
 [ "${code}" = 401 ] || [ "${code}" = 403 ] || die "a stranger registers: ${code}"
-echo "gotify: login page, admin with its secret, registration closed, $(get http://localhost:8080/version | jq -r .version)"
+# The data generation morzer recorded from hooks/migrate, as the manifest
+# declares it.
+release=$(sudo morzer status --json | jq -c .data.current_release)
+want=$(sudo sed -n 's/^  database_schema_produces: *\([0-9][0-9]*\).*/\1/p' "$(jq -r .root <<<"${release}")/manifest.yaml")
+got=$(jq -r '.schema_at_install // "none"' <<<"${release}")
+[ "${got}" = "${want:-none declared}" ] || die "morzer recorded generation ${got}, and the manifest declares ${want:-none}"
+echo "gotify: login page, admin with its secret, registration closed, $(get http://localhost:8080/version | jq -r .version), generation ${got}"

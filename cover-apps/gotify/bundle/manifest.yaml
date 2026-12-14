@@ -20,14 +20,28 @@ secrets:
   source: /etc/gotify/secrets.sops.yaml
   render_to: /run/gotify/secrets
   schema: secrets.schema.yaml
+operations:
+  # Not a migration, which the app runs as it starts: the report of the
+  # generation, so morzer records it (hooks/migrate).
+  migrate:
+    kind: hook
+    command: ["hooks/migrate"]
+    timeout: 30s
 compatibility:
   min_manager_version: "0.16.0"
   # The image below is upstream's, pinned here and moved by Renovate, never by
   # bundle-ci's pin.sh: this is what a release declares. Gotify migrates its
   # SQLite forward as it starts, and an older release does not promise to
-  # start on a database a newer one migrated.
-  rollback_safe: false
-  database: none
+  # start on a database a newer one migrated. So its data generation goes up
+  # by one with every move of the image's tag (spec 0003; .github/generation.sh
+  # checks it): morzer installs a release unattended only at the installed
+  # one's generation or lower, and refuses a rollback across a raise.
+  rollback_safe: true
+  database_schema_produces: 1
+  database_schema_max: 1
+  # The first release with this image: a machine on an older one updates to
+  # it first, as the generation was not declared before.
+  upgrade_from: ">=0.4.1"
 requirements:
   architectures: [amd64, arm64]
   tools:
