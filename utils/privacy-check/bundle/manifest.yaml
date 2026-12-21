@@ -70,10 +70,10 @@ parameters:
 images:
   # Upstream's Caddy with the acme-dns DNS module, as dotdash and acme-dns
   # pin it: the module goes unused here.
-  caddy: ghcr.io/morzecrew/caddy-acmedns:2.11.9@sha256:d5388f61dc309e99f18beac75634ecc037002165e44d0c61ed36cab63e89d570
+  caddy: ghcr.io/morzecrew/caddy-acmedns:2.11.9@sha256:d3f0f996b15a391ca1f2f9059f39509c3f36587a86f6f0660ffc07b06b9720fe
   # platform-images' GeoIP lookup: /where answers with the request's address
   # and DB-IP Lite's estimate of where it is.
-  geoip: ghcr.io/morzecrew/geoip:0.1.1@sha256:e9c2198e0c4fc13d45c8bef3c8a8841e69738a4f0dba07b9b1104bad5e650869
+  geoip: ghcr.io/morzecrew/geoip:0.1.1@sha256:61945e1c8c95c50bad71404afe8b83a6763e069398c9dc0256adb8d66b4996fa
 
 # The database is DB-IP's, fetched again at start; Caddy's certificates and
 # ACME account are kept.
